@@ -119,6 +119,7 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
       setError(err.message || 'Error al subir la imagen');
     } finally {
       setUploadingImage(false);
+      if (fileInputRef.current) fileInputRef.current.value = '';
     }
   };
 
@@ -136,6 +137,7 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
       alert('Error al subir imagen: ' + err.message);
     } finally {
       setUploadingImage(false);
+      if (inlineFileInputRef.current) inlineFileInputRef.current.value = '';
     }
   };
 
@@ -777,9 +779,6 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
                   src={coverUrl}
                   alt="Portada"
                   style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                  onError={(e) => {
-                    (e.target as any).src = 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=600';
-                  }}
                 />
               ) : (
                 <div style={{ textAlign: 'center', color: '#64748b' }}>

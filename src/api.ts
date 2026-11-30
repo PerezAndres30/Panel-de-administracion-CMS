@@ -248,50 +248,30 @@ export const api = {
 
   // Image Upload Helper
   async uploadImage(file: File): Promise<string> {
-    // 1. Intentar subir a un servicio gratuito y confiable de imágenes (ImgBB API)
-    try {
-      const formData = new FormData();
-      formData.append('image', file);
-      // API Key gratuita y pública para upload de imágenes
-      const res = await fetch('https://api.imgbb.com/1/upload?key=6d207e02198a847aa5fb3d0addda5464', {
-        method: 'POST',
-        body: formData,
-      });
-      if (res.ok) {
-        const data = await res.json();
-        if (data?.data?.url) {
-          return data.data.url;
+    // 1. Subir directamente a Imgur API (CORS habilitado, almacenamiento CDN permanente)
+    const imgurClientIds = ['546c25a59c58ad7', 'c91060f64f4340c', 'e396558ee04207f'];
+    for (const clientId of imgurClientIds) {
+      try {
+        const formData = new FormData();
+        formData.append('image', file);
+        const res = await fetch('https://api.imgur.com/3/image', {
+          method: 'POST',
+          headers: {
+            Authorization: `Client-ID ${clientId}`,
+          },
+          body: formData,
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data?.data?.link) {
+            return data.data.link;
+          }
         }
+      } catch (err) {
+        console.warn('Fallo intento de subida con cliente Imgur:', clientId, err);
       }
-    } catch {
-      // Ignorar y pasar al siguiente método
     }
 
-    // 2. Intentar servicio alternativo gratuito (tmpfiles.org)
-    try {
-      const formData = new FormData();
-      formData.append('file', file);
-      const res = await fetch('https://tmpfiles.org/api/v1/upload', {
-        method: 'POST',
-        body: formData,
-      });
-      if (res.ok) {
-        const data = await res.json();
-        if (data?.data?.url) {
-          // Reemplazar tmpfiles.org/ con tmpfiles.org/dl/ para obtener URL directa a la imagen
-          return data.data.url.replace('tmpfiles.org/', 'tmpfiles.org/dl/');
-        }
-      }
-    } catch {
-      // Ignorar y pasar al siguiente
-    }
-
-    // 3. Fallback a Data URL local para previsualización inmediata
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(reader.result as string);
-      reader.onerror = () => reject(new Error('No se pudo leer el archivo de imagen.'));
-      reader.readAsDataURL(file);
-    });
+    throw new Error('No se pudo subir la imagen al servidor. Por favor verifica tu conexión o introduce una URL directa.');
   }
 };
