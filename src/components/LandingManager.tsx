@@ -33,7 +33,7 @@ export const LandingManager: React.FC = () => {
   // Form states for adding items
   const [newTech, setNewTech] = useState({
     name: '',
-    image_url: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/docker/docker-original.svg',
+    image_url: '',
     image_width: 360,
     image_height: 360
   });
@@ -48,10 +48,10 @@ export const LandingManager: React.FC = () => {
   });
 
   const [newEvent, setNewEvent] = useState({
-    tag: 'Hackathon',
+    tag: '',
     title: '',
     description: '',
-    image_url: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800',
+    image_url: '',
     image_alt: 'Foto del evento',
   });
   const [eventUploading, setEventUploading] = useState(false);
@@ -125,7 +125,7 @@ export const LandingManager: React.FC = () => {
       await api.createTechnology(newTech);
       setNewTech({
         name: '',
-        image_url: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/docker/docker-original.svg',
+        image_url: '',
         image_width: 360,
         image_height: 360
       });
@@ -170,10 +170,10 @@ export const LandingManager: React.FC = () => {
     try {
       await api.createEvent(newEvent);
       setNewEvent({
-        tag: 'Hackathon',
+        tag: '',
         title: '',
         description: '',
-        image_url: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800',
+        image_url: '',
         image_alt: 'Foto del evento',
       });
       setMsg({ type: 'success', text: 'Evento guardado correctamente.' });
