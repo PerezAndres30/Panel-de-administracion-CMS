@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { api, type Post, type PostStats } from '../api';
 import { PostEditor } from './PostEditor';
 import { PostPreviewModal } from './PostPreviewModal';
+import { PostStatsModal } from './PostStatsModal';
 import {
   Plus,
   Edit3,
@@ -26,7 +27,7 @@ export const PostsManager: React.FC = () => {
   // Modals state
   const [editingPost, setEditingPost] = useState<Partial<Post> | null>(null);
   const [previewPost, setPreviewPost] = useState<Post | null>(null);
-  const [statsModal, setStatsModal] = useState<PostStats | null>(null);
+  const [statsModal, setStatsModal] = useState<{ stats: PostStats; title?: string } | null>(null);
 
   const [msg, setMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
@@ -97,10 +98,10 @@ export const PostsManager: React.FC = () => {
     }
   };
 
-  const handleShowStats = async (id: number) => {
+  const handleShowStats = async (post: Post) => {
     try {
-      const stats = await api.getPostStats(id);
-      setStatsModal(stats);
+      const stats = await api.getPostStats(post.id);
+      setStatsModal({ stats, title: post.title });
     } catch (err: any) {
       setMsg({ type: 'error', text: 'No se pudieron cargar las estadísticas: ' + err.message });
     }
@@ -372,7 +373,7 @@ export const PostsManager: React.FC = () => {
 
                         {/* Estadísticas */}
                         <button
-                          onClick={() => handleShowStats(p.id)}
+                          onClick={() => handleShowStats(p)}
                           title="Estadísticas de visitas"
                           style={actionBtnStyle}
                         >
@@ -459,61 +460,13 @@ export const PostsManager: React.FC = () => {
         />
       )}
 
-      {/* Post Stats Modal (Figma 06) */}
+      {/* Post Stats Modal */}
       {statsModal && (
-        <div
-          style={{
-            position: 'fixed',
-            inset: 0,
-            background: 'rgba(0, 0, 0, 0.75)',
-            backdropFilter: 'blur(4px)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            zIndex: 1060,
-            padding: '1.5rem',
-          }}
-        >
-          <div
-            style={{
-              background: '#0d1322',
-              border: '1px solid #334155',
-              borderRadius: '1rem',
-              width: '100%',
-              maxWidth: '480px',
-              padding: '1.75rem',
-              boxShadow: '0 25px 50px rgba(0,0,0,0.5)',
-            }}
-          >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-              <h3 style={{ margin: 0, color: '#fff', fontSize: '1.25rem', fontWeight: 700 }}>
-                Estadísticas del Post #{statsModal.post_id}
-              </h3>
-              <button
-                onClick={() => setStatsModal(null)}
-                style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer', fontSize: '1.2rem' }}
-              >
-                ✕
-              </button>
-            </div>
-
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1.5rem' }}>
-              <div style={{ background: '#1e293b', padding: '1.25rem', borderRadius: '0.75rem', textAlign: 'center' }}>
-                <div style={{ color: '#94a3b8', fontSize: '0.85rem', marginBottom: '0.25rem' }}>Visitas Totales</div>
-                <div style={{ fontSize: '1.85rem', fontWeight: 800, color: '#38bdf8' }}>{statsModal.views}</div>
-              </div>
-              <div style={{ background: '#1e293b', padding: '1.25rem', borderRadius: '0.75rem', textAlign: 'center' }}>
-                <div style={{ color: '#94a3b8', fontSize: '0.85rem', marginBottom: '0.25rem' }}>Sesiones Únicas</div>
-                <div style={{ fontSize: '1.85rem', fontWeight: 800, color: '#a78bfa' }}>{statsModal.unique_sessions}</div>
-              </div>
-            </div>
-
-            <div style={{ fontSize: '0.85rem', color: '#64748b', textAlign: 'center' }}>
-              Última visita registrada:{' '}
-              {statsModal.last_view_at ? new Date(statsModal.last_view_at).toLocaleString() : 'Sin registros todavía'}
-            </div>
-          </div>
-        </div>
+        <PostStatsModal
+          stats={statsModal.stats}
+          postTitle={statsModal.title}
+          onClose={() => setStatsModal(null)}
+        />
       )}
     </div>
   );
