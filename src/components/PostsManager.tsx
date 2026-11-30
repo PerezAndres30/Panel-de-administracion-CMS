@@ -14,7 +14,7 @@ export const PostsManager: React.FC = () => {
     setLoading(true);
     try {
       const data = await api.getPosts();
-      setPosts(data);
+      setPosts(Array.isArray(data) ? data : (data as any)?.results || []);
     } catch (err: any) {
       setMsg({ type: 'error', text: err.message });
     } finally {
