@@ -137,9 +137,12 @@ export const api = {
   },
 
   // Posts
-  getPosts: (params?: { status?: string }) => {
+  getPosts: async (params?: { status?: string }): Promise<Post[]> => {
     const q = params?.status ? `?status=${params.status}` : '';
-    return request<Post[]>(`/api/posts${q}`);
+    const res = await request<any>(`/api/posts${q}`);
+    if (res && Array.isArray(res.results)) return res.results;
+    if (Array.isArray(res)) return res;
+    return [];
   },
   getPost: (id: number) => request<Post>(`/api/posts/${id}`),
   createPost: (data: Partial<Post>) => request<Post>('/api/posts', { method: 'POST', body: JSON.stringify(data) }),
