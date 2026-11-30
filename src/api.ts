@@ -1,18 +1,48 @@
 export const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 
+export interface TaxonomyItem {
+  id: number;
+  name: string;
+  slug: string;
+}
+
 export interface Post {
   id: number;
   title: string;
   slug: string;
   excerpt: string;
   body_md: string;
+  cover_url?: string | null;
   cover?: string | null;
   status: 'draft' | 'published' | 'archived';
   created_at: string;
   updated_at: string;
   published_at?: string | null;
-  categories: { id: number; name: string; slug: string }[];
-  tags: { id: number; name: string; slug: string }[];
+  categories: TaxonomyItem[];
+  tags: TaxonomyItem[];
+  category_ids?: number[];
+  tag_ids?: number[];
+}
+
+export interface PostPreview {
+  id: number;
+  title: string;
+  slug: string;
+  excerpt: string;
+  body_md: string;
+  body_html: string;
+  cover_url?: string | null;
+  status: string;
+  published_at?: string | null;
+  created_at: string;
+  updated_at: string;
+  categories: TaxonomyItem[];
+  tags: TaxonomyItem[];
+}
+
+export interface DailyViews {
+  date: string;
+  views: number;
 }
 
 export interface PostStats {
@@ -20,7 +50,7 @@ export interface PostStats {
   views: number;
   unique_sessions: number;
   last_view_at: string | null;
-  daily?: { date: string; views: number }[];
+  daily?: DailyViews[];
 }
 
 export interface LandingStatus {
@@ -137,27 +167,64 @@ export const api = {
   },
 
   // Posts
-  getPosts: async (params?: { status?: string }): Promise<Post[]> => {
-    const q = params?.status ? `?status=${params.status}` : '';
+  getPosts: async (params?: { status?: string; category?: string; tag?: string }): Promise<Post[]> => {
+    const queryParts: string[] = [];
+    if (params?.status && params.status !== 'all') queryParts.push(`status=${params.status}`);
+    if (params?.category) queryParts.push(`category=${params.category}`);
+    if (params?.tag) queryParts.push(`tag=${params.tag}`);
+    const q = queryParts.length > 0 ? `?${queryParts.join('&')}` : '';
     const res = await request<any>(`/api/posts${q}`);
-    if (res && Array.isArray(res.results)) return res.results;
-    if (Array.isArray(res)) return res;
-    return [];
+    const list: Post[] = Array.isArray(res?.results) ? res.results : Array.isArray(res) ? res : [];
+    return list.map(p => ({
+      ...p,
+      cover_url: p.cover_url || p.cover || null,
+      cover: p.cover_url || p.cover || null
+    }));
   },
-  getPost: (id: number) => request<Post>(`/api/posts/${id}`),
-  createPost: (data: Partial<Post>) => request<Post>('/api/posts', { method: 'POST', body: JSON.stringify(data) }),
-  updatePost: (id: number, data: Partial<Post>) => request<Post>(`/api/posts/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
+  getPost: async (id: number): Promise<Post> => {
+    const p = await request<Post>(`/api/posts/${id}`);
+    return {
+      ...p,
+      cover_url: p.cover_url || p.cover || null,
+      cover: p.cover_url || p.cover || null
+    };
+  },
+  createPost: (data: Partial<Post>) => {
+    const payload = {
+      ...data,
+      cover_url: data.cover_url || data.cover || null,
+    };
+    return request<Post>('/api/posts', { method: 'POST', body: JSON.stringify(payload) });
+  },
+  updatePost: (id: number, data: Partial<Post>) => {
+    const payload = {
+      ...data,
+      cover_url: data.cover_url || data.cover || null,
+    };
+    return request<Post>(`/api/posts/${id}`, { method: 'PATCH', body: JSON.stringify(payload) });
+  },
   deletePost: (id: number) => request<void>(`/api/posts/${id}`, { method: 'DELETE' }),
   publishPost: (id: number) => request<{ status: string }>(`/api/posts/${id}/publish`, { method: 'POST' }),
   unpublishPost: (id: number) => request<{ status: string }>(`/api/posts/${id}/unpublish`, { method: 'POST' }),
+  archivePost: (id: number) => request<{ status: string }>(`/api/posts/${id}/archive`, { method: 'POST' }),
+  restorePost: (id: number) => request<{ status: string }>(`/api/posts/${id}/restore`, { method: 'POST' }),
+  getPostPreview: (id: number) => request<PostPreview>(`/api/posts/${id}/preview`),
   getPostStats: (id: number) => request<PostStats>(`/api/posts/${id}/stats`),
 
-  // Landing
+  // Taxonomies
+  getCategories: () => request<TaxonomyItem[]>('/api/categories'),
+  createCategory: (data: { name: string; slug?: string }) =>
+    request<TaxonomyItem>('/api/categories', { method: 'POST', body: JSON.stringify(data) }),
+  getTags: () => request<TaxonomyItem[]>('/api/tags'),
+  createTag: (data: { name: string; slug?: string }) =>
+    request<TaxonomyItem>('/api/tags', { method: 'POST', body: JSON.stringify(data) }),
+
+  // Landing & Portfolio
   getLandingStatus: () => request<LandingStatus>('/api/landing/status'),
   publishLanding: () => request<{ message: string }>('/api/landing/publish', { method: 'POST' }),
   getProfile: () => request<LandingProfile>('/api/landing/profile'),
   updateProfile: (data: any) => request<LandingProfile>('/api/landing/profile', { method: 'PATCH', body: JSON.stringify(data) }),
-  
+
   // Technologies
   getTechnologies: () => request<Technology[]>('/api/landing/technologies'),
   createTechnology: (data: Partial<Technology>) => request<Technology>('/api/landing/technologies', { method: 'POST', body: JSON.stringify(data) }),
@@ -178,4 +245,53 @@ export const api = {
   getProjects: () => request<ProjectItem[]>('/api/landing/projects'),
   createProject: (data: Partial<ProjectItem>) => request<ProjectItem>('/api/landing/projects', { method: 'POST', body: JSON.stringify(data) }),
   deleteProject: (id: number) => request<void>(`/api/landing/projects/${id}`, { method: 'DELETE' }),
+
+  // Image Upload Helper
+  async uploadImage(file: File): Promise<string> {
+    // 1. Intentar subir a un servicio gratuito y confiable de imágenes (ImgBB API)
+    try {
+      const formData = new FormData();
+      formData.append('image', file);
+      // API Key gratuita y pública para upload de imágenes
+      const res = await fetch('https://api.imgbb.com/1/upload?key=6d207e02198a847aa5fb3d0addda5464', {
+        method: 'POST',
+        body: formData,
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data?.data?.url) {
+          return data.data.url;
+        }
+      }
+    } catch {
+      // Ignorar y pasar al siguiente método
+    }
+
+    // 2. Intentar servicio alternativo gratuito (tmpfiles.org)
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      const res = await fetch('https://tmpfiles.org/api/v1/upload', {
+        method: 'POST',
+        body: formData,
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data?.data?.url) {
+          // Reemplazar tmpfiles.org/ con tmpfiles.org/dl/ para obtener URL directa a la imagen
+          return data.data.url.replace('tmpfiles.org/', 'tmpfiles.org/dl/');
+        }
+      }
+    } catch {
+      // Ignorar y pasar al siguiente
+    }
+
+    // 3. Fallback a Data URL local para previsualización inmediata
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result as string);
+      reader.onerror = () => reject(new Error('No se pudo leer el archivo de imagen.'));
+      reader.readAsDataURL(file);
+    });
+  }
 };
