@@ -48,7 +48,7 @@ export const PostStatsModal: React.FC<Props> = ({ stats, postTitle, onClose }) =
       style={{
         position: 'fixed',
         inset: 0,
-        background: 'rgba(0, 0, 0, 0.78)',
+        background: 'rgba(42, 36, 55, 0.65)',
         backdropFilter: 'blur(6px)',
         display: 'flex',
         alignItems: 'center',
@@ -60,15 +60,15 @@ export const PostStatsModal: React.FC<Props> = ({ stats, postTitle, onClose }) =
     >
       <div
         style={{
-          background: '#0d1322',
-          border: '1px solid #1e293b',
-          borderRadius: '1.25rem',
+          background: '#ffffff',
+          border: '1px solid #f0dcc8',
+          borderRadius: '1.5rem',
           width: '100%',
           maxWidth: '680px',
           maxHeight: '90vh',
           overflowY: 'auto',
           padding: '2rem',
-          boxShadow: '0 25px 60px -15px rgba(0, 0, 0, 0.7)',
+          boxShadow: '0 25px 60px -15px rgba(42, 36, 55, 0.25)',
           position: 'relative',
         }}
         onClick={(e) => e.stopPropagation()}
@@ -78,26 +78,26 @@ export const PostStatsModal: React.FC<Props> = ({ stats, postTitle, onClose }) =
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
             <div
               style={{
-                width: '42px',
-                height: '42px',
-                borderRadius: '0.75rem',
-                background: 'linear-gradient(135deg, rgba(56, 189, 248, 0.2) 0%, rgba(99, 102, 241, 0.2) 100%)',
-                border: '1px solid rgba(56, 189, 248, 0.3)',
+                width: '44px',
+                height: '44px',
+                borderRadius: '0.85rem',
+                background: '#fdebd8',
+                border: '1px solid #fed7aa',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: '#38bdf8',
+                color: '#b8400f',
               }}
             >
               <BarChart2 size={22} />
             </div>
             <div>
-              <h3 style={{ margin: 0, fontSize: '1.3rem', color: '#fff', fontWeight: 700 }}>
+              <h3 style={{ margin: 0, fontSize: '1.35rem', color: '#2a2437', fontWeight: 800 }}>
                 Analítica y Métricas
               </h3>
-              <p style={{ margin: '0.2rem 0 0', fontSize: '0.85rem', color: '#94a3b8' }}>
+              <p style={{ margin: '0.2rem 0 0', fontSize: '0.85rem', color: '#5e566e' }}>
                 {postTitle ? (
-                  <span style={{ color: '#e2e8f0', fontWeight: 600 }}>{postTitle}</span>
+                  <span style={{ color: '#2a2437', fontWeight: 600 }}>{postTitle}</span>
                 ) : (
                   `Entrada #${stats.post_id}`
                 )}
@@ -108,12 +108,12 @@ export const PostStatsModal: React.FC<Props> = ({ stats, postTitle, onClose }) =
             type="button"
             onClick={onClose}
             style={{
-              background: '#1e293b',
-              border: '1px solid #334155',
+              background: '#fdebd8',
+              border: '1px solid #fed7aa',
               borderRadius: '0.5rem',
-              color: '#94a3b8',
+              color: '#2a2437',
               cursor: 'pointer',
-              padding: '0.4rem',
+              padding: '0.45rem',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -136,19 +136,19 @@ export const PostStatsModal: React.FC<Props> = ({ stats, postTitle, onClose }) =
           {/* Card 1: Total Views */}
           <div
             style={{
-              background: '#131b2e',
-              border: '1px solid #1e293b',
-              borderRadius: '0.85rem',
+              background: '#fdebd8',
+              border: '1px solid #fed7aa',
+              borderRadius: '1rem',
               padding: '1.1rem',
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: '#38bdf8', fontSize: '0.8rem', fontWeight: 600, marginBottom: '0.4rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: '#b8400f', fontSize: '0.8rem', fontWeight: 700, marginBottom: '0.4rem' }}>
               <Eye size={15} /> Visitas Totales
             </div>
-            <div style={{ fontSize: '1.75rem', fontWeight: 800, color: '#fff' }}>
+            <div style={{ fontSize: '1.85rem', fontWeight: 800, color: '#2a2437' }}>
               {totalViews.toLocaleString()}
             </div>
-            <div style={{ fontSize: '0.72rem', color: '#64748b', marginTop: '0.25rem' }}>
+            <div style={{ fontSize: '0.72rem', color: '#5e566e', marginTop: '0.25rem' }}>
               Lecturas acumuladas
             </div>
           </div>
@@ -156,19 +156,19 @@ export const PostStatsModal: React.FC<Props> = ({ stats, postTitle, onClose }) =
           {/* Card 2: Unique Visitors */}
           <div
             style={{
-              background: '#131b2e',
-              border: '1px solid #1e293b',
-              borderRadius: '0.85rem',
+              background: '#fffbf7',
+              border: '1px solid #f0dcc8',
+              borderRadius: '1rem',
               padding: '1.1rem',
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: '#a78bfa', fontSize: '0.8rem', fontWeight: 600, marginBottom: '0.4rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: '#2a2437', fontSize: '0.8rem', fontWeight: 700, marginBottom: '0.4rem' }}>
               <Users size={15} /> Visitantes Únicos
             </div>
-            <div style={{ fontSize: '1.75rem', fontWeight: 800, color: '#a78bfa' }}>
+            <div style={{ fontSize: '1.85rem', fontWeight: 800, color: '#2a2437' }}>
               {uniqueSessions.toLocaleString()}
             </div>
-            <div style={{ fontSize: '0.72rem', color: '#64748b', marginTop: '0.25rem' }}>
+            <div style={{ fontSize: '0.72rem', color: '#5e566e', marginTop: '0.25rem' }}>
               Sesiones individuales
             </div>
           </div>
@@ -176,19 +176,19 @@ export const PostStatsModal: React.FC<Props> = ({ stats, postTitle, onClose }) =
           {/* Card 3: New Readers Rate */}
           <div
             style={{
-              background: '#131b2e',
-              border: '1px solid #1e293b',
-              borderRadius: '0.85rem',
+              background: '#dcf3ee',
+              border: '1px solid #b7e8de',
+              borderRadius: '1rem',
               padding: '1.1rem',
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: '#34d399', fontSize: '0.8rem', fontWeight: 600, marginBottom: '0.4rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: '#0f6b60', fontSize: '0.8rem', fontWeight: 700, marginBottom: '0.4rem' }}>
               <TrendingUp size={15} /> Ratio Nuevos
             </div>
-            <div style={{ fontSize: '1.75rem', fontWeight: 800, color: '#34d399' }}>
+            <div style={{ fontSize: '1.85rem', fontWeight: 800, color: '#0f6b60' }}>
               {uniqueRate}%
             </div>
-            <div style={{ fontSize: '0.72rem', color: '#64748b', marginTop: '0.25rem' }}>
+            <div style={{ fontSize: '0.72rem', color: '#0f6b60', marginTop: '0.25rem' }}>
               De visitantes distintos
             </div>
           </div>
@@ -196,19 +196,19 @@ export const PostStatsModal: React.FC<Props> = ({ stats, postTitle, onClose }) =
           {/* Card 4: Peak Day */}
           <div
             style={{
-              background: '#131b2e',
-              border: '1px solid #1e293b',
-              borderRadius: '0.85rem',
+              background: '#fdebd8',
+              border: '1px solid #fed7aa',
+              borderRadius: '1rem',
               padding: '1.1rem',
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: '#fbbf24', fontSize: '0.8rem', fontWeight: 600, marginBottom: '0.4rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: '#b8400f', fontSize: '0.8rem', fontWeight: 700, marginBottom: '0.4rem' }}>
               <Award size={15} /> Día Pico
             </div>
-            <div style={{ fontSize: '1.35rem', fontWeight: 800, color: '#fbbf24', lineHeight: 1.3 }}>
+            <div style={{ fontSize: '1.45rem', fontWeight: 800, color: '#b8400f', lineHeight: 1.3 }}>
               {peakDay ? `${peakDay.views} vistas` : '—'}
             </div>
-            <div style={{ fontSize: '0.72rem', color: '#94a3b8', marginTop: '0.25rem' }}>
+            <div style={{ fontSize: '0.72rem', color: '#5e566e', marginTop: '0.25rem' }}>
               {peakDay ? formatDateLabel(peakDay.date) : 'Sin datos'}
             </div>
           </div>
@@ -217,32 +217,32 @@ export const PostStatsModal: React.FC<Props> = ({ stats, postTitle, onClose }) =
         {/* Visual Chart: Daily Views Bar Chart */}
         <div
           style={{
-            background: '#131b2e',
-            border: '1px solid #1e293b',
-            borderRadius: '1rem',
+            background: '#fffbf7',
+            border: '1px solid #f0dcc8',
+            borderRadius: '1.25rem',
             padding: '1.5rem',
             marginBottom: '1.75rem',
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
             <div>
-              <h4 style={{ margin: 0, fontSize: '1rem', fontWeight: 700, color: '#fff', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                <Calendar size={16} color="#38bdf8" /> Tendencia de Visitas por Día
+              <h4 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 800, color: '#2a2437', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                <Calendar size={16} color="#ff7a59" /> Tendencia de Visitas por Día
               </h4>
-              <p style={{ margin: '0.2rem 0 0', fontSize: '0.78rem', color: '#64748b' }}>
+              <p style={{ margin: '0.2rem 0 0', fontSize: '0.8rem', color: '#5e566e' }}>
                 Evolución diaria de visitas registradas en este post
               </p>
             </div>
             {hoveredDay && (
               <div
                 style={{
-                  background: 'rgba(56, 189, 248, 0.15)',
-                  border: '1px solid rgba(56, 189, 248, 0.35)',
+                  background: '#fdebd8',
+                  border: '1px solid #fed7aa',
                   padding: '0.25rem 0.65rem',
                   borderRadius: '0.4rem',
                   fontSize: '0.78rem',
-                  color: '#38bdf8',
-                  fontWeight: 600,
+                  color: '#b8400f',
+                  fontWeight: 700,
                 }}
               >
                 {formatDateLabel(hoveredDay.date)}: <strong>{hoveredDay.views} visitas</strong>
@@ -255,16 +255,16 @@ export const PostStatsModal: React.FC<Props> = ({ stats, postTitle, onClose }) =
               style={{
                 padding: '2.5rem 1rem',
                 textAlign: 'center',
-                color: '#64748b',
+                color: '#5e566e',
                 fontSize: '0.875rem',
-                background: 'rgba(15, 23, 42, 0.5)',
-                borderRadius: '0.75rem',
-                border: '1px dashed #334155',
+                background: '#ffffff',
+                borderRadius: '0.85rem',
+                border: '1px dashed #f0dcc8',
               }}
             >
-              <BarChart2 size={32} style={{ margin: '0 auto 0.75rem', opacity: 0.4 }} />
-              <div>Aún no hay visitas registradas por día para este artículo.</div>
-              <div style={{ fontSize: '0.75rem', color: '#475569', marginTop: '0.35rem' }}>
+              <BarChart2 size={32} style={{ margin: '0 auto 0.75rem', opacity: 0.4, color: '#ff7a59' }} />
+              <div style={{ fontWeight: 600, color: '#2a2437' }}>Aún no hay visitas registradas por día para este artículo.</div>
+              <div style={{ fontSize: '0.75rem', color: '#5e566e', marginTop: '0.35rem' }}>
                 A medida que los usuarios lean tu artículo en el blog, las visitas se graficarán aquí automáticamente.
               </div>
             </div>
@@ -280,13 +280,13 @@ export const PostStatsModal: React.FC<Props> = ({ stats, postTitle, onClose }) =
                   style={{ overflow: 'visible' }}
                 >
                   <defs>
-                    <linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#38bdf8" />
-                      <stop offset="100%" stopColor="#6366f1" />
+                    <linearGradient id="modalBarGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#ff7a59" />
+                      <stop offset="100%" stopColor="#e05330" />
                     </linearGradient>
-                    <linearGradient id="barHoverGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#67e8f9" />
-                      <stop offset="100%" stopColor="#818cf8" />
+                    <linearGradient id="modalBarHover" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#ff8f73" />
+                      <stop offset="100%" stopColor="#ff6440" />
                     </linearGradient>
                   </defs>
 
@@ -294,17 +294,16 @@ export const PostStatsModal: React.FC<Props> = ({ stats, postTitle, onClose }) =
                   {[0, 0.25, 0.5, 0.75, 1].map((pct, idx) => {
                     const y = 130 - pct * 110;
                     return (
-                      <g key={idx}>
-                        <line
-                          x1="0"
-                          y1={y}
-                          x2="100%"
-                          y2={y}
-                          stroke="#1e293b"
-                          strokeDasharray="3 3"
-                          strokeWidth="1"
-                        />
-                      </g>
+                      <line
+                        key={idx}
+                        x1="0"
+                        y1={y}
+                        x2="100%"
+                        y2={y}
+                        stroke="#f0dcc8"
+                        strokeDasharray="3 3"
+                        strokeWidth="1"
+                      />
                     );
                   })}
 
@@ -332,8 +331,8 @@ export const PostStatsModal: React.FC<Props> = ({ stats, postTitle, onClose }) =
                           width={barWidth}
                           height={barHeight}
                           rx="4"
-                          fill={isHovered ? 'url(#barHoverGrad)' : 'url(#barGrad)'}
-                          opacity={isHovered ? 1 : 0.88}
+                          fill={isHovered ? 'url(#modalBarHover)' : 'url(#modalBarGrad)'}
+                          opacity={isHovered ? 1 : 0.9}
                         />
 
                         {/* Top Value Label if views > 0 */}
@@ -341,7 +340,7 @@ export const PostStatsModal: React.FC<Props> = ({ stats, postTitle, onClose }) =
                           x={x + barWidth / 2}
                           y={y - 5}
                           textAnchor="middle"
-                          fill={isHovered ? '#38bdf8' : '#94a3b8'}
+                          fill={isHovered ? '#b8400f' : '#2a2437'}
                           fontSize="10"
                           fontWeight="700"
                         >
@@ -353,7 +352,7 @@ export const PostStatsModal: React.FC<Props> = ({ stats, postTitle, onClose }) =
                           x={x + barWidth / 2}
                           y={145}
                           textAnchor="middle"
-                          fill={isHovered ? '#fff' : '#64748b'}
+                          fill={isHovered ? '#2a2437' : '#5e566e'}
                           fontSize="9"
                           fontWeight={isHovered ? '700' : '500'}
                         >
@@ -373,12 +372,12 @@ export const PostStatsModal: React.FC<Props> = ({ stats, postTitle, onClose }) =
                   alignItems: 'center',
                   marginTop: '0.75rem',
                   paddingTop: '0.75rem',
-                  borderTop: '1px solid #1e293b',
-                  fontSize: '0.75rem',
-                  color: '#64748b',
+                  borderTop: '1px solid #f0dcc8',
+                  fontSize: '0.78rem',
+                  color: '#5e566e',
                 }}
               >
-                <span>Días con actividad: <strong>{dailyData.length}</strong></span>
+                <span>Días con actividad: <strong style={{ color: '#2a2437' }}>{dailyData.length}</strong></span>
                 <span>Pasa el cursor por las barras para ver detalle</span>
               </div>
             </div>
@@ -388,20 +387,20 @@ export const PostStatsModal: React.FC<Props> = ({ stats, postTitle, onClose }) =
         {/* Metadata & Details Card */}
         <div
           style={{
-            background: '#111827',
-            border: '1px solid #1e293b',
-            borderRadius: '0.75rem',
+            background: '#fdebd8',
+            border: '1px solid #fed7aa',
+            borderRadius: '0.85rem',
             padding: '1rem 1.25rem',
-            fontSize: '0.835rem',
-            color: '#94a3b8',
+            fontSize: '0.85rem',
+            color: '#2a2437',
             marginBottom: '1.75rem',
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-            <span style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-              <Clock size={14} color="#38bdf8" /> Última visita registrada:
+            <span style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: '#5e566e' }}>
+              <Clock size={14} color="#ff7a59" /> Última visita registrada:
             </span>
-            <span style={{ color: '#fff', fontWeight: 600 }}>
+            <span style={{ color: '#2a2437', fontWeight: 700 }}>
               {stats.last_view_at ? new Date(stats.last_view_at).toLocaleString('es-MX', {
                 dateStyle: 'medium',
                 timeStyle: 'short',
@@ -409,9 +408,9 @@ export const PostStatsModal: React.FC<Props> = ({ stats, postTitle, onClose }) =
             </span>
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span>Motor de analítica:</span>
-            <span style={{ color: '#34d399', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
-              <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#34d399', display: 'inline-block' }} />
+            <span style={{ color: '#5e566e' }}>Motor de analítica:</span>
+            <span style={{ color: '#0f6b60', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
+              <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#0f6b60', display: 'inline-block' }} />
               Métricas GraphQL + MongoDB
             </span>
           </div>
@@ -423,15 +422,15 @@ export const PostStatsModal: React.FC<Props> = ({ stats, postTitle, onClose }) =
           onClick={onClose}
           style={{
             width: '100%',
-            background: 'linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)',
-            color: '#fff',
+            background: 'linear-gradient(135deg, #ff7a59 0%, #ff6440 100%)',
+            color: '#ffffff',
             border: 'none',
-            borderRadius: '0.6rem',
-            padding: '0.75rem',
-            fontWeight: 600,
-            fontSize: '0.9rem',
+            borderRadius: '0.75rem',
+            padding: '0.85rem',
+            fontWeight: 700,
+            fontSize: '0.95rem',
             cursor: 'pointer',
-            boxShadow: '0 4px 14px rgba(99, 102, 241, 0.35)',
+            boxShadow: '0 4px 14px rgba(255, 122, 89, 0.35)',
             transition: 'opacity 0.15s ease',
           }}
         >

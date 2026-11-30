@@ -62,20 +62,21 @@ export const LandingManager: React.FC = () => {
   const loadData = async () => {
     setLoading(true);
     try {
-      const [sData, tData, cData, eData, pData] = await Promise.all([
+      const [st, t, c, e, p] = await Promise.all([
         api.getLandingStatus(),
         api.getTechnologies(),
         api.getCredentials(),
         api.getEvents(),
-        api.getProjects()
+        api.getProjects(),
       ]);
-      setStatus(sData);
-      setTechs(tData || []);
-      setCreds(cData || []);
-      setEvents(eData || []);
-      setProjects(pData || []);
+      setStatus(st);
+      setTechs(t || []);
+      setCreds(c || []);
+      setEvents(e || []);
+      setProjects(p || []);
     } catch (err: any) {
-      setMsg({ type: 'error', text: err.message });
+      console.error(err);
+      setMsg({ type: 'error', text: 'Error al cargar datos del portafolio: ' + err.message });
     } finally {
       setLoading(false);
     }
@@ -87,19 +88,18 @@ export const LandingManager: React.FC = () => {
 
   const handlePublish = async () => {
     setPublishing(true);
-    setMsg(null);
     try {
-      await api.publishLanding();
-      setMsg({ type: 'success', text: '¡Landing publicada! El Builder compilará y actualizará el sitio en producción.' });
+      const res = await api.publishLanding();
+      setMsg({ type: 'success', text: res.message || 'Landing publicada con éxito a GitHub Pages.' });
       loadData();
     } catch (err: any) {
-      setMsg({ type: 'error', text: err.message });
+      setMsg({ type: 'error', text: 'Error al publicar: ' + err.message });
     } finally {
       setPublishing(false);
     }
   };
 
-  // Upload image helper for Tech
+  // Upload image helper for Technology
   const handleUploadTechImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -108,7 +108,7 @@ export const LandingManager: React.FC = () => {
       const url = await api.uploadImage(file);
       setNewTech(prev => ({ ...prev, image_url: url }));
     } catch (err: any) {
-      alert('Error al subir imagen de tecnología: ' + err.message);
+      alert('Error al subir imagen: ' + err.message);
     } finally {
       setTechUploading(false);
       if (techFileInputRef.current) techFileInputRef.current.value = '';
@@ -194,6 +194,7 @@ export const LandingManager: React.FC = () => {
 
   const handleAddCred = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!newCred.title.trim()) return;
     try {
       await api.createCredential(newCred);
       setNewCred({ title: '', issuer: '', year: '2026', kind: 'certificate' });
@@ -239,20 +240,21 @@ export const LandingManager: React.FC = () => {
     <div>
       {/* Status banner */}
       <div style={{
-        background: '#0d121f',
-        border: '1px solid #1e293b',
-        borderRadius: '1rem',
+        background: '#ffffff',
+        border: '1px solid #f0dcc8',
+        borderRadius: '1.25rem',
         padding: '1.5rem',
         marginBottom: '2rem',
         display: 'flex',
         justifyContent: 'space-between',
         alignItems: 'center',
         flexWrap: 'wrap',
-        gap: '1.25rem'
+        gap: '1.25rem',
+        boxShadow: '0 4px 20px rgba(42, 36, 55, 0.04)',
       }}>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.25rem' }}>
-            <h2 style={{ fontSize: '1.5rem', fontWeight: 800, margin: 0, color: '#fff' }}>
+            <h2 style={{ fontSize: '1.65rem', fontWeight: 800, margin: 0, color: '#2a2437', letterSpacing: '-0.02em' }}>
               Portafolio / Landing Page
             </h2>
             {status?.has_unpublished_changes ? (
@@ -261,11 +263,12 @@ export const LandingManager: React.FC = () => {
                 alignItems: 'center',
                 gap: '0.3rem',
                 fontSize: '0.75rem',
-                padding: '0.2rem 0.6rem',
+                fontWeight: 700,
+                padding: '0.2rem 0.65rem',
                 borderRadius: '9999px',
-                background: 'rgba(234, 179, 8, 0.15)',
-                color: '#facc15',
-                border: '1px solid rgba(234, 179, 8, 0.3)'
+                background: '#fdebd8',
+                color: '#b8400f',
+                border: '1px solid #fed7aa'
               }}>
                 <AlertTriangle size={14} /> Cambios sin publicar
               </span>
@@ -275,17 +278,18 @@ export const LandingManager: React.FC = () => {
                 alignItems: 'center',
                 gap: '0.3rem',
                 fontSize: '0.75rem',
-                padding: '0.2rem 0.6rem',
+                fontWeight: 700,
+                padding: '0.2rem 0.65rem',
                 borderRadius: '9999px',
-                background: 'rgba(34, 197, 94, 0.15)',
-                color: '#4ade80',
-                border: '1px solid rgba(34, 197, 94, 0.3)'
+                background: '#dcf3ee',
+                color: '#0f6b60',
+                border: '1px solid #b7e8de'
               }}>
                 <CheckCircle2 size={14} /> Todo publicado
               </span>
             )}
           </div>
-          <p style={{ color: '#94a3b8', fontSize: '0.875rem', margin: 0 }}>
+          <p style={{ color: '#5e566e', fontSize: '0.9rem', margin: 0 }}>
             {status?.has_unpublished_changes 
               ? 'Has realizado cambios en tus tecnologías, eventos o proyectos que no están en producción todavía.'
               : 'El contenido mostrado coincide con la última compilación en GitHub Pages.'}
@@ -296,10 +300,10 @@ export const LandingManager: React.FC = () => {
           onClick={handlePublish}
           disabled={publishing}
           style={{
-            background: 'linear-gradient(135deg, #10b981, #059669)',
-            color: '#fff',
+            background: 'linear-gradient(135deg, #ff7a59 0%, #ff6440 100%)',
+            color: '#ffffff',
             border: 'none',
-            borderRadius: '0.5rem',
+            borderRadius: '0.75rem',
             padding: '0.75rem 1.5rem',
             fontSize: '0.95rem',
             fontWeight: 700,
@@ -307,7 +311,7 @@ export const LandingManager: React.FC = () => {
             display: 'flex',
             alignItems: 'center',
             gap: '0.5rem',
-            boxShadow: '0 4px 14px rgba(16, 185, 129, 0.3)',
+            boxShadow: '0 4px 14px rgba(255, 122, 89, 0.35)',
             opacity: publishing ? 0.7 : 1
           }}
         >
@@ -319,12 +323,13 @@ export const LandingManager: React.FC = () => {
       {msg && (
         <div style={{
           padding: '0.75rem 1rem',
-          borderRadius: '0.5rem',
+          borderRadius: '0.75rem',
           marginBottom: '1.5rem',
           fontSize: '0.9rem',
-          background: msg.type === 'success' ? 'rgba(34, 197, 94, 0.15)' : 'rgba(239, 68, 68, 0.15)',
-          color: msg.type === 'success' ? '#86efac' : '#fca5a5',
-          border: `1px solid ${msg.type === 'success' ? 'rgba(34, 197, 94, 0.3)' : 'rgba(239, 68, 68, 0.3)'}`
+          fontWeight: 600,
+          background: msg.type === 'success' ? '#dcf3ee' : '#fdebd8',
+          color: msg.type === 'success' ? '#0f6b60' : '#b8400f',
+          border: `1px solid ${msg.type === 'success' ? '#b7e8de' : '#fed7aa'}`
         }}>
           {msg.text}
         </div>
@@ -334,17 +339,19 @@ export const LandingManager: React.FC = () => {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(380px, 1fr))', gap: '1.75rem' }}>
         
         {/* Tecnologías con Imagen */}
-        <div style={{ background: '#0d121f', border: '1px solid #1e293b', borderRadius: '1rem', padding: '1.5rem' }}>
+        <div style={{ background: '#ffffff', border: '1px solid #f0dcc8', borderRadius: '1.25rem', padding: '1.5rem', boxShadow: '0 4px 20px rgba(42, 36, 55, 0.04)' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1.25rem' }}>
-            <Layers size={20} color="#818cf8" />
-            <h3 style={{ margin: 0, color: '#fff', fontSize: '1.15rem', fontWeight: 700 }}>
+            <div style={{ width: '32px', height: '32px', borderRadius: '0.5rem', background: '#fdebd8', color: '#b8400f', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <Layers size={18} />
+            </div>
+            <h3 style={{ margin: 0, color: '#2a2437', fontSize: '1.2rem', fontWeight: 800 }}>
               Tecnologías & Herramientas ({techs.length})
             </h3>
           </div>
 
-          <form onSubmit={handleAddTech} style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginBottom: '1.25rem', background: '#111827', padding: '1rem', borderRadius: '0.65rem', border: '1px solid #1e293b' }}>
+          <form onSubmit={handleAddTech} style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginBottom: '1.25rem', background: '#fffbf7', padding: '1rem', borderRadius: '0.85rem', border: '1px solid #f0dcc8' }}>
             <div>
-              <label style={{ display: 'block', fontSize: '0.8rem', color: '#94a3b8', marginBottom: '0.3rem' }}>
+              <label style={{ display: 'block', fontSize: '0.8rem', color: '#5e566e', fontWeight: 600, marginBottom: '0.3rem' }}>
                 Nombre de la tecnología
               </label>
               <input
@@ -353,17 +360,17 @@ export const LandingManager: React.FC = () => {
                 placeholder="ej. Docker, Python, React, AWS"
                 value={newTech.name}
                 onChange={(e) => setNewTech({ ...newTech, name: e.target.value })}
-                style={{ width: '100%', padding: '0.6rem 0.75rem', borderRadius: '0.4rem', background: '#090d16', border: '1px solid #334155', color: '#fff', fontSize: '0.85rem', boxSizing: 'border-box' }}
+                style={{ width: '100%', padding: '0.65rem 0.85rem', borderRadius: '0.65rem', background: '#ffffff', border: '1px solid #f0dcc8', color: '#2a2437', fontSize: '0.85rem', boxSizing: 'border-box' }}
               />
             </div>
 
             <div>
-              <label style={{ display: 'block', fontSize: '0.8rem', color: '#94a3b8', marginBottom: '0.3rem' }}>
+              <label style={{ display: 'block', fontSize: '0.8rem', color: '#5e566e', fontWeight: 600, marginBottom: '0.3rem' }}>
                 Imagen / Logo de la tecnología
               </label>
               <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
                 {newTech.image_url && (
-                  <div style={{ width: '36px', height: '36px', borderRadius: '0.4rem', background: '#1e293b', padding: '4px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                  <div style={{ width: '36px', height: '36px', borderRadius: '0.5rem', background: '#ffffff', border: '1px solid #f0dcc8', padding: '4px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                     <img src={newTech.image_url} alt="Logo" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
                   </div>
                 )}
@@ -373,7 +380,7 @@ export const LandingManager: React.FC = () => {
                   placeholder="URL del icono o sube una imagen"
                   value={newTech.image_url}
                   onChange={(e) => setNewTech({ ...newTech, image_url: e.target.value })}
-                  style={{ flex: 1, padding: '0.6rem 0.75rem', borderRadius: '0.4rem', background: '#090d16', border: '1px solid #334155', color: '#fff', fontSize: '0.85rem' }}
+                  style={{ flex: 1, padding: '0.65rem 0.85rem', borderRadius: '0.65rem', background: '#ffffff', border: '1px solid #f0dcc8', color: '#2a2437', fontSize: '0.85rem' }}
                 />
                 <input
                   type="file"
@@ -387,7 +394,7 @@ export const LandingManager: React.FC = () => {
                   onClick={() => techFileInputRef.current?.click()}
                   disabled={techUploading}
                   title="Subir archivo de logo"
-                  style={{ background: '#1e293b', border: '1px solid #334155', color: '#38bdf8', padding: '0.6rem 0.8rem', borderRadius: '0.4rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.8rem' }}
+                  style={{ background: '#fdebd8', border: '1px solid #fed7aa', color: '#b8400f', padding: '0.65rem 0.85rem', borderRadius: '0.65rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.8rem', fontWeight: 700 }}
                 >
                   <Upload size={14} />
                   {techUploading ? '...' : 'Subir'}
@@ -397,7 +404,7 @@ export const LandingManager: React.FC = () => {
 
             <button
               type="submit"
-              style={{ background: '#6366f1', color: '#fff', border: 'none', borderRadius: '0.4rem', padding: '0.65rem 1rem', fontWeight: 600, fontSize: '0.875rem', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.4rem', marginTop: '0.25rem' }}
+              style={{ background: 'linear-gradient(135deg, #ff7a59 0%, #ff6440 100%)', color: '#ffffff', border: 'none', borderRadius: '0.65rem', padding: '0.7rem 1rem', fontWeight: 700, fontSize: '0.875rem', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.4rem', marginTop: '0.25rem', boxShadow: '0 4px 12px rgba(255, 122, 89, 0.3)' }}
             >
               <Plus size={16} /> Agregar Tecnología
             </button>
@@ -412,12 +419,12 @@ export const LandingManager: React.FC = () => {
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
-                  background: '#111827',
-                  border: '1px solid #1e293b',
-                  padding: '0.45rem 0.75rem',
-                  borderRadius: '0.5rem',
+                  background: '#fffbf7',
+                  border: '1px solid #f0dcc8',
+                  padding: '0.5rem 0.75rem',
+                  borderRadius: '0.65rem',
                   fontSize: '0.85rem',
-                  color: '#cbd5e1'
+                  color: '#2a2437'
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', overflow: 'hidden' }}>
@@ -427,28 +434,30 @@ export const LandingManager: React.FC = () => {
                     style={{ width: '22px', height: '22px', objectFit: 'contain', flexShrink: 0 }}
                     onError={(e) => { (e.target as any).style.display = 'none'; }}
                   />
-                  <span style={{ fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  <span style={{ fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                     {t.name}
                   </span>
                 </div>
-                <Trash2 size={14} color="#f87171" style={{ cursor: 'pointer', flexShrink: 0 }} onClick={() => handleDeleteTech(t.id)} />
+                <Trash2 size={14} color="#ef4444" style={{ cursor: 'pointer', flexShrink: 0 }} onClick={() => handleDeleteTech(t.id)} />
               </div>
             ))}
           </div>
         </div>
 
         {/* Certificaciones y Cursos */}
-        <div style={{ background: '#0d121f', border: '1px solid #1e293b', borderRadius: '1rem', padding: '1.5rem' }}>
+        <div style={{ background: '#ffffff', border: '1px solid #f0dcc8', borderRadius: '1.25rem', padding: '1.5rem', boxShadow: '0 4px 20px rgba(42, 36, 55, 0.04)' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1.25rem' }}>
-            <Award size={20} color="#f59e0b" />
-            <h3 style={{ margin: 0, color: '#fff', fontSize: '1.15rem', fontWeight: 700 }}>
+            <div style={{ width: '32px', height: '32px', borderRadius: '0.5rem', background: '#dcf3ee', color: '#0f6b60', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <Award size={18} />
+            </div>
+            <h3 style={{ margin: 0, color: '#2a2437', fontSize: '1.2rem', fontWeight: 800 }}>
               Certificaciones & Cursos ({creds.length})
             </h3>
           </div>
 
-          <form onSubmit={handleAddCred} style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem', marginBottom: '1.25rem', background: '#111827', padding: '1rem', borderRadius: '0.65rem', border: '1px solid #1e293b' }}>
+          <form onSubmit={handleAddCred} style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem', marginBottom: '1.25rem', background: '#fffbf7', padding: '1rem', borderRadius: '0.85rem', border: '1px solid #f0dcc8' }}>
             <div>
-              <label style={{ display: 'block', fontSize: '0.8rem', color: '#94a3b8', marginBottom: '0.3rem' }}>
+              <label style={{ display: 'block', fontSize: '0.8rem', color: '#5e566e', fontWeight: 600, marginBottom: '0.3rem' }}>
                 Título del certificado / curso
               </label>
               <input
@@ -457,7 +466,7 @@ export const LandingManager: React.FC = () => {
                 placeholder="ej. AWS Certified Solutions Architect"
                 value={newCred.title}
                 onChange={(e) => setNewCred({ ...newCred, title: e.target.value })}
-                style={{ width: '100%', padding: '0.6rem 0.75rem', borderRadius: '0.4rem', background: '#090d16', border: '1px solid #334155', color: '#fff', fontSize: '0.85rem', boxSizing: 'border-box' }}
+                style={{ width: '100%', padding: '0.65rem 0.85rem', borderRadius: '0.65rem', background: '#ffffff', border: '1px solid #f0dcc8', color: '#2a2437', fontSize: '0.85rem', boxSizing: 'border-box' }}
               />
             </div>
             <div style={{ display: 'flex', gap: '0.5rem' }}>
@@ -467,7 +476,7 @@ export const LandingManager: React.FC = () => {
                 placeholder="Emisor (ej. Cisco, Coursera)"
                 value={newCred.issuer}
                 onChange={(e) => setNewCred({ ...newCred, issuer: e.target.value })}
-                style={{ flex: 2, padding: '0.6rem 0.75rem', borderRadius: '0.4rem', background: '#090d16', border: '1px solid #334155', color: '#fff', fontSize: '0.85rem' }}
+                style={{ flex: 2, padding: '0.65rem 0.85rem', borderRadius: '0.65rem', background: '#ffffff', border: '1px solid #f0dcc8', color: '#2a2437', fontSize: '0.85rem' }}
               />
               <input
                 type="text"
@@ -475,12 +484,12 @@ export const LandingManager: React.FC = () => {
                 placeholder="Año (2026)"
                 value={newCred.year}
                 onChange={(e) => setNewCred({ ...newCred, year: e.target.value })}
-                style={{ flex: 1, padding: '0.6rem 0.75rem', borderRadius: '0.4rem', background: '#090d16', border: '1px solid #334155', color: '#fff', fontSize: '0.85rem' }}
+                style={{ flex: 1, padding: '0.65rem 0.85rem', borderRadius: '0.65rem', background: '#ffffff', border: '1px solid #f0dcc8', color: '#2a2437', fontSize: '0.85rem' }}
               />
             </div>
             <button
               type="submit"
-              style={{ background: '#f59e0b', color: '#000', border: 'none', borderRadius: '0.4rem', padding: '0.65rem 1rem', fontWeight: 700, fontSize: '0.875rem', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.4rem', marginTop: '0.25rem' }}
+              style={{ background: 'linear-gradient(135deg, #ff7a59 0%, #ff6440 100%)', color: '#ffffff', border: 'none', borderRadius: '0.65rem', padding: '0.7rem 1rem', fontWeight: 700, fontSize: '0.875rem', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.4rem', marginTop: '0.25rem', boxShadow: '0 4px 12px rgba(255, 122, 89, 0.3)' }}
             >
               <Plus size={16} /> Agregar Certificación
             </button>
@@ -488,30 +497,32 @@ export const LandingManager: React.FC = () => {
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', maxHeight: '250px', overflowY: 'auto' }}>
             {creds.map(c => (
-              <div key={c.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#111827', border: '1px solid #1e293b', padding: '0.65rem 0.85rem', borderRadius: '0.5rem', fontSize: '0.85rem' }}>
+              <div key={c.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#fffbf7', border: '1px solid #f0dcc8', padding: '0.7rem 0.9rem', borderRadius: '0.65rem', fontSize: '0.85rem' }}>
                 <div>
-                  <div style={{ color: '#fff', fontWeight: 600 }}>{c.title}</div>
-                  <div style={{ color: '#94a3b8', fontSize: '0.75rem' }}>{c.issuer} · {c.year}</div>
+                  <div style={{ color: '#2a2437', fontWeight: 700 }}>{c.title}</div>
+                  <div style={{ color: '#5e566e', fontSize: '0.78rem' }}>{c.issuer} · {c.year}</div>
                 </div>
-                <Trash2 size={15} color="#f87171" style={{ cursor: 'pointer' }} onClick={() => handleDeleteCred(c.id)} />
+                <Trash2 size={15} color="#ef4444" style={{ cursor: 'pointer' }} onClick={() => handleDeleteCred(c.id)} />
               </div>
             ))}
           </div>
         </div>
 
-        {/* Sección de Eventos (Nueva & Completa) */}
-        <div style={{ background: '#0d121f', border: '1px solid #1e293b', borderRadius: '1rem', padding: '1.5rem', gridColumn: '1 / -1' }}>
+        {/* Sección de Eventos */}
+        <div style={{ background: '#ffffff', border: '1px solid #f0dcc8', borderRadius: '1.25rem', padding: '1.5rem', gridColumn: '1 / -1', boxShadow: '0 4px 20px rgba(42, 36, 55, 0.04)' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1.25rem' }}>
-            <Calendar size={20} color="#38bdf8" />
-            <h3 style={{ margin: 0, color: '#fff', fontSize: '1.15rem', fontWeight: 700 }}>
+            <div style={{ width: '32px', height: '32px', borderRadius: '0.5rem', background: '#fdebd8', color: '#b8400f', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <Calendar size={18} />
+            </div>
+            <h3 style={{ margin: 0, color: '#2a2437', fontSize: '1.2rem', fontWeight: 800 }}>
               Eventos & Participaciones ({events.length})
             </h3>
           </div>
 
           {/* Formulario de Evento */}
-          <form onSubmit={handleAddEvent} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '0.75rem', marginBottom: '1.5rem', background: '#111827', padding: '1.25rem', borderRadius: '0.75rem', border: '1px solid #1e293b' }}>
+          <form onSubmit={handleAddEvent} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '0.75rem', marginBottom: '1.5rem', background: '#fffbf7', padding: '1.25rem', borderRadius: '0.85rem', border: '1px solid #f0dcc8' }}>
             <div>
-              <label style={{ display: 'block', fontSize: '0.8rem', color: '#94a3b8', marginBottom: '0.3rem' }}>
+              <label style={{ display: 'block', fontSize: '0.8rem', color: '#5e566e', fontWeight: 600, marginBottom: '0.3rem' }}>
                 Etiqueta / Tipo
               </label>
               <input
@@ -520,12 +531,12 @@ export const LandingManager: React.FC = () => {
                 placeholder="ej. Hackathon, Conferencia, Taller"
                 value={newEvent.tag}
                 onChange={(e) => setNewEvent({ ...newEvent, tag: e.target.value })}
-                style={{ width: '100%', padding: '0.6rem 0.75rem', borderRadius: '0.4rem', background: '#090d16', border: '1px solid #334155', color: '#fff', fontSize: '0.85rem', boxSizing: 'border-box' }}
+                style={{ width: '100%', padding: '0.65rem 0.85rem', borderRadius: '0.65rem', background: '#ffffff', border: '1px solid #f0dcc8', color: '#2a2437', fontSize: '0.85rem', boxSizing: 'border-box' }}
               />
             </div>
 
             <div>
-              <label style={{ display: 'block', fontSize: '0.8rem', color: '#94a3b8', marginBottom: '0.3rem' }}>
+              <label style={{ display: 'block', fontSize: '0.8rem', color: '#5e566e', fontWeight: 600, marginBottom: '0.3rem' }}>
                 Título del Evento
               </label>
               <input
@@ -534,12 +545,12 @@ export const LandingManager: React.FC = () => {
                 placeholder="ej. Primer Lugar en Hackathon Cloud 2026"
                 value={newEvent.title}
                 onChange={(e) => setNewEvent({ ...newEvent, title: e.target.value })}
-                style={{ width: '100%', padding: '0.6rem 0.75rem', borderRadius: '0.4rem', background: '#090d16', border: '1px solid #334155', color: '#fff', fontSize: '0.85rem', boxSizing: 'border-box' }}
+                style={{ width: '100%', padding: '0.65rem 0.85rem', borderRadius: '0.65rem', background: '#ffffff', border: '1px solid #f0dcc8', color: '#2a2437', fontSize: '0.85rem', boxSizing: 'border-box' }}
               />
             </div>
 
             <div style={{ gridColumn: 'span 2' }}>
-              <label style={{ display: 'block', fontSize: '0.8rem', color: '#94a3b8', marginBottom: '0.3rem' }}>
+              <label style={{ display: 'block', fontSize: '0.8rem', color: '#5e566e', fontWeight: 600, marginBottom: '0.3rem' }}>
                 Descripción del evento / logro
               </label>
               <input
@@ -548,17 +559,17 @@ export const LandingManager: React.FC = () => {
                 placeholder="Descripción de la participación y tecnología utilizada..."
                 value={newEvent.description}
                 onChange={(e) => setNewEvent({ ...newEvent, description: e.target.value })}
-                style={{ width: '100%', padding: '0.6rem 0.75rem', borderRadius: '0.4rem', background: '#090d16', border: '1px solid #334155', color: '#fff', fontSize: '0.85rem', boxSizing: 'border-box' }}
+                style={{ width: '100%', padding: '0.65rem 0.85rem', borderRadius: '0.65rem', background: '#ffffff', border: '1px solid #f0dcc8', color: '#2a2437', fontSize: '0.85rem', boxSizing: 'border-box' }}
               />
             </div>
 
             <div style={{ gridColumn: 'span 2' }}>
-              <label style={{ display: 'block', fontSize: '0.8rem', color: '#94a3b8', marginBottom: '0.3rem' }}>
+              <label style={{ display: 'block', fontSize: '0.8rem', color: '#5e566e', fontWeight: 600, marginBottom: '0.3rem' }}>
                 Imagen del Evento
               </label>
               <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
                 {newEvent.image_url && (
-                  <div style={{ width: '48px', height: '36px', borderRadius: '0.4rem', background: '#1e293b', overflow: 'hidden', flexShrink: 0 }}>
+                  <div style={{ width: '48px', height: '36px', borderRadius: '0.5rem', background: '#ffffff', border: '1px solid #f0dcc8', overflow: 'hidden', flexShrink: 0 }}>
                     <img src={newEvent.image_url} alt="Evento" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                   </div>
                 )}
@@ -568,7 +579,7 @@ export const LandingManager: React.FC = () => {
                   placeholder="URL de la imagen o sube una foto"
                   value={newEvent.image_url}
                   onChange={(e) => setNewEvent({ ...newEvent, image_url: e.target.value })}
-                  style={{ flex: 1, padding: '0.6rem 0.75rem', borderRadius: '0.4rem', background: '#090d16', border: '1px solid #334155', color: '#fff', fontSize: '0.85rem' }}
+                  style={{ flex: 1, padding: '0.65rem 0.85rem', borderRadius: '0.65rem', background: '#ffffff', border: '1px solid #f0dcc8', color: '#2a2437', fontSize: '0.85rem' }}
                 />
                 <input
                   type="file"
@@ -581,14 +592,14 @@ export const LandingManager: React.FC = () => {
                   type="button"
                   onClick={() => eventFileInputRef.current?.click()}
                   disabled={eventUploading}
-                  style={{ background: '#1e293b', border: '1px solid #334155', color: '#38bdf8', padding: '0.6rem 0.9rem', borderRadius: '0.4rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.35rem', fontSize: '0.85rem' }}
+                  style={{ background: '#fdebd8', border: '1px solid #fed7aa', color: '#b8400f', padding: '0.65rem 0.95rem', borderRadius: '0.65rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.35rem', fontSize: '0.85rem', fontWeight: 700 }}
                 >
                   <Upload size={14} />
                   {eventUploading ? 'Subiendo...' : 'Subir foto'}
                 </button>
                 <button
                   type="submit"
-                  style={{ background: '#0284c7', color: '#fff', border: 'none', borderRadius: '0.4rem', padding: '0.6rem 1.25rem', fontWeight: 600, fontSize: '0.85rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.3rem' }}
+                  style={{ background: 'linear-gradient(135deg, #ff7a59 0%, #ff6440 100%)', color: '#ffffff', border: 'none', borderRadius: '0.65rem', padding: '0.65rem 1.25rem', fontWeight: 700, fontSize: '0.85rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.3rem', boxShadow: '0 4px 12px rgba(255, 122, 89, 0.3)' }}
                 >
                   <Plus size={16} /> Agregar Evento
                 </button>
@@ -599,24 +610,24 @@ export const LandingManager: React.FC = () => {
           {/* Grid de Eventos Existentes */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '1rem' }}>
             {events.length === 0 ? (
-              <div style={{ color: '#64748b', fontSize: '0.9rem', padding: '1rem' }}>No hay eventos registrados aún.</div>
+              <div style={{ color: '#5e566e', fontSize: '0.9rem', padding: '1rem' }}>No hay eventos registrados aún.</div>
             ) : (
               events.map(ev => (
-                <div key={ev.id} style={{ background: '#111827', border: '1px solid #1e293b', borderRadius: '0.75rem', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+                <div key={ev.id} style={{ background: '#fffbf7', border: '1px solid #f0dcc8', borderRadius: '0.85rem', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
                   {ev.image_url && (
-                    <div style={{ width: '100%', height: '140px', background: '#090d16', overflow: 'hidden' }}>
+                    <div style={{ width: '100%', height: '140px', background: '#fdebd8', overflow: 'hidden' }}>
                       <img src={ev.image_url} alt={ev.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                     </div>
                   )}
                   <div style={{ padding: '1rem', flex: 1, display: 'flex', flexDirection: 'column' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.4rem' }}>
-                      <span style={{ fontSize: '0.75rem', fontWeight: 600, background: 'rgba(56, 189, 248, 0.15)', color: '#38bdf8', padding: '0.15rem 0.5rem', borderRadius: '9999px' }}>
+                      <span style={{ fontSize: '0.75rem', fontWeight: 700, background: '#fdebd8', color: '#b8400f', border: '1px solid #fed7aa', padding: '0.15rem 0.55rem', borderRadius: '9999px' }}>
                         {ev.tag}
                       </span>
-                      <Trash2 size={15} color="#f87171" style={{ cursor: 'pointer' }} onClick={() => handleDeleteEvent(ev.id)} />
+                      <Trash2 size={15} color="#ef4444" style={{ cursor: 'pointer' }} onClick={() => handleDeleteEvent(ev.id)} />
                     </div>
-                    <h4 style={{ margin: '0 0 0.35rem', color: '#fff', fontSize: '0.95rem' }}>{ev.title}</h4>
-                    <p style={{ margin: 0, color: '#94a3b8', fontSize: '0.825rem', lineHeight: 1.4 }}>{ev.description}</p>
+                    <h4 style={{ margin: '0 0 0.35rem', color: '#2a2437', fontSize: '0.95rem', fontWeight: 700 }}>{ev.title}</h4>
+                    <p style={{ margin: 0, color: '#5e566e', fontSize: '0.825rem', lineHeight: 1.4 }}>{ev.description}</p>
                   </div>
                 </div>
               ))
@@ -625,10 +636,12 @@ export const LandingManager: React.FC = () => {
         </div>
 
         {/* Proyectos Destacados */}
-        <div style={{ background: '#0d121f', border: '1px solid #1e293b', borderRadius: '1rem', padding: '1.5rem', gridColumn: '1 / -1' }}>
+        <div style={{ background: '#ffffff', border: '1px solid #f0dcc8', borderRadius: '1.25rem', padding: '1.5rem', gridColumn: '1 / -1', boxShadow: '0 4px 20px rgba(42, 36, 55, 0.04)' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1.25rem' }}>
-            <FolderGit2 size={20} color="#ec4899" />
-            <h3 style={{ margin: 0, color: '#fff', fontSize: '1.15rem', fontWeight: 700 }}>
+            <div style={{ width: '32px', height: '32px', borderRadius: '0.5rem', background: '#dcf3ee', color: '#0f6b60', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <FolderGit2 size={18} />
+            </div>
+            <h3 style={{ margin: 0, color: '#2a2437', fontSize: '1.2rem', fontWeight: 800 }}>
               Proyectos Destacados ({projects.length})
             </h3>
           </div>
@@ -640,7 +653,7 @@ export const LandingManager: React.FC = () => {
               placeholder="Nombre del proyecto"
               value={newProject.title}
               onChange={(e) => setNewProject({ ...newProject, title: e.target.value })}
-              style={{ padding: '0.6rem 0.75rem', borderRadius: '0.4rem', background: '#090d16', border: '1px solid #334155', color: '#fff', fontSize: '0.85rem' }}
+              style={{ padding: '0.65rem 0.85rem', borderRadius: '0.65rem', background: '#fffbf7', border: '1px solid #f0dcc8', color: '#2a2437', fontSize: '0.85rem' }}
             />
             <input
               type="text"
@@ -648,18 +661,18 @@ export const LandingManager: React.FC = () => {
               placeholder="Descripción corta"
               value={newProject.description}
               onChange={(e) => setNewProject({ ...newProject, description: e.target.value })}
-              style={{ padding: '0.6rem 0.75rem', borderRadius: '0.4rem', background: '#090d16', border: '1px solid #334155', color: '#fff', fontSize: '0.85rem' }}
+              style={{ padding: '0.65rem 0.85rem', borderRadius: '0.65rem', background: '#fffbf7', border: '1px solid #f0dcc8', color: '#2a2437', fontSize: '0.85rem' }}
             />
             <input
               type="text"
               placeholder="Tech (separadas por coma)"
               value={newProject.tech}
               onChange={(e) => setNewProject({ ...newProject, tech: e.target.value })}
-              style={{ padding: '0.6rem 0.75rem', borderRadius: '0.4rem', background: '#090d16', border: '1px solid #334155', color: '#fff', fontSize: '0.85rem' }}
+              style={{ padding: '0.65rem 0.85rem', borderRadius: '0.65rem', background: '#fffbf7', border: '1px solid #f0dcc8', color: '#2a2437', fontSize: '0.85rem' }}
             />
             <button
               type="submit"
-              style={{ background: '#ec4899', color: '#fff', border: 'none', borderRadius: '0.4rem', padding: '0.6rem 1.25rem', fontWeight: 600, fontSize: '0.85rem', cursor: 'pointer' }}
+              style={{ background: 'linear-gradient(135deg, #ff7a59 0%, #ff6440 100%)', color: '#ffffff', border: 'none', borderRadius: '0.65rem', padding: '0.65rem 1.25rem', fontWeight: 700, fontSize: '0.85rem', cursor: 'pointer', boxShadow: '0 4px 12px rgba(255, 122, 89, 0.3)' }}
             >
               Agregar Proyecto
             </button>
@@ -667,18 +680,18 @@ export const LandingManager: React.FC = () => {
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '0.85rem' }}>
             {projects.map(p => (
-              <div key={p.id} style={{ background: '#111827', border: '1px solid #1e293b', borderRadius: '0.6rem', padding: '1rem', position: 'relative' }}>
+              <div key={p.id} style={{ background: '#fffbf7', border: '1px solid #f0dcc8', borderRadius: '0.85rem', padding: '1rem', position: 'relative' }}>
                 <Trash2
                   size={15}
-                  color="#f87171"
+                  color="#ef4444"
                   style={{ position: 'absolute', top: '1rem', right: '1rem', cursor: 'pointer' }}
                   onClick={() => handleDeleteProject(p.id)}
                 />
-                <h4 style={{ margin: '0 0 0.35rem', color: '#fff', fontSize: '0.95rem' }}>{p.title}</h4>
-                <p style={{ margin: '0 0 0.65rem', color: '#94a3b8', fontSize: '0.85rem', lineHeight: 1.4 }}>{p.description}</p>
+                <h4 style={{ margin: '0 0 0.35rem', color: '#2a2437', fontSize: '0.95rem', fontWeight: 700 }}>{p.title}</h4>
+                <p style={{ margin: '0 0 0.65rem', color: '#5e566e', fontSize: '0.85rem', lineHeight: 1.4 }}>{p.description}</p>
                 <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap' }}>
                   {p.tech?.map(t => (
-                    <span key={t} style={{ fontSize: '0.75rem', background: 'rgba(255,255,255,0.06)', padding: '0.15rem 0.45rem', borderRadius: '4px', color: '#cbd5e1' }}>
+                    <span key={t} style={{ fontSize: '0.75rem', background: '#fdebd8', border: '1px solid #fed7aa', padding: '0.15rem 0.5rem', borderRadius: '9999px', color: '#b8400f', fontWeight: 600 }}>
                       {t}
                     </span>
                   ))}

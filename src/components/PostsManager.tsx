@@ -128,31 +128,32 @@ export const PostsManager: React.FC = () => {
 
   return (
     <div>
-      {/* Top Header matching Figma Screen 03 */}
+      {/* Top Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.75rem', flexWrap: 'wrap', gap: '1rem' }}>
         <div>
-          <h2 style={{ fontSize: '1.75rem', fontWeight: 800, margin: '0 0 0.35rem', color: '#fff' }}>
+          <h2 style={{ fontSize: '1.85rem', fontWeight: 800, margin: '0 0 0.35rem', color: '#2a2437', letterSpacing: '-0.02em' }}>
             Entradas
           </h2>
-          <p style={{ color: '#94a3b8', fontSize: '0.9rem', margin: 0 }}>
+          <p style={{ color: '#5e566e', fontSize: '0.95rem', margin: 0 }}>
             Gestiona, redacta, previsualiza y publica artículos en el blog
           </p>
         </div>
         <button
           onClick={() => setEditingPost({ title: '', slug: '', excerpt: '', body_md: '', cover_url: '' })}
           style={{
-            background: 'linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)',
-            color: '#fff',
+            background: 'linear-gradient(135deg, #ff7a59 0%, #ff6440 100%)',
+            color: '#ffffff',
             border: 'none',
-            borderRadius: '0.5rem',
-            padding: '0.65rem 1.25rem',
+            borderRadius: '0.75rem',
+            padding: '0.75rem 1.35rem',
             fontSize: '0.9rem',
-            fontWeight: 600,
+            fontWeight: 700,
             cursor: 'pointer',
             display: 'flex',
             alignItems: 'center',
-            gap: '0.4rem',
-            boxShadow: '0 4px 14px rgba(99, 102, 241, 0.35)',
+            gap: '0.45rem',
+            boxShadow: '0 4px 14px rgba(255, 122, 89, 0.35)',
+            transition: 'opacity 0.15s ease',
           }}
         >
           <Plus size={18} /> Nueva entrada
@@ -164,15 +165,16 @@ export const PostsManager: React.FC = () => {
         <div
           style={{
             padding: '0.75rem 1rem',
-            borderRadius: '0.5rem',
+            borderRadius: '0.75rem',
             marginBottom: '1.5rem',
             fontSize: '0.9rem',
+            fontWeight: 600,
             display: 'flex',
             alignItems: 'center',
             gap: '0.5rem',
-            background: msg.type === 'success' ? 'rgba(16, 185, 129, 0.15)' : 'rgba(239, 68, 68, 0.15)',
-            color: msg.type === 'success' ? '#6ee7b7' : '#fca5a5',
-            border: `1px solid ${msg.type === 'success' ? 'rgba(16, 185, 129, 0.3)' : 'rgba(239, 68, 68, 0.3)'}`,
+            background: msg.type === 'success' ? '#dcf3ee' : '#fdebd8',
+            color: msg.type === 'success' ? '#0f6b60' : '#b8400f',
+            border: `1px solid ${msg.type === 'success' ? '#b7e8de' : '#fed7aa'}`,
           }}
         >
           {msg.type === 'success' ? <Check size={18} /> : <AlertCircle size={18} />}
@@ -180,7 +182,7 @@ export const PostsManager: React.FC = () => {
         </div>
       )}
 
-      {/* Filter Tabs & Search Bar matching Figma Screen 03 */}
+      {/* Filter Tabs & Search Bar */}
       <div
         style={{
           display: 'flex',
@@ -192,7 +194,7 @@ export const PostsManager: React.FC = () => {
         }}
       >
         {/* Tabs */}
-        <div style={{ display: 'flex', gap: '0.4rem', background: '#0d121f', padding: '0.25rem', borderRadius: '0.6rem', border: '1px solid #1e293b' }}>
+        <div style={{ display: 'flex', gap: '0.35rem', background: '#ffffff', padding: '0.35rem', borderRadius: '0.75rem', border: '1px solid #f0dcc8', boxShadow: '0 2px 8px rgba(42, 36, 55, 0.03)' }}>
           <button
             onClick={() => setActiveTab('all')}
             style={tabButtonStyle(activeTab === 'all')}
@@ -221,7 +223,7 @@ export const PostsManager: React.FC = () => {
 
         {/* Search */}
         <div style={{ position: 'relative', width: '280px' }}>
-          <Search size={16} style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: '#64748b' }} />
+          <Search size={16} style={{ position: 'absolute', left: '0.85rem', top: '50%', transform: 'translateY(-50%)', color: '#8a8296' }} />
           <input
             type="text"
             placeholder="Buscar por título o slug..."
@@ -229,32 +231,34 @@ export const PostsManager: React.FC = () => {
             onChange={(e) => setSearchQuery(e.target.value)}
             style={{
               width: '100%',
-              padding: '0.55rem 0.75rem 0.55rem 2.25rem',
-              borderRadius: '0.5rem',
-              background: '#0d121f',
-              border: '1px solid #1e293b',
-              color: '#fff',
+              padding: '0.6rem 0.85rem 0.6rem 2.4rem',
+              borderRadius: '0.75rem',
+              background: '#ffffff',
+              border: '1px solid #f0dcc8',
+              color: '#2a2437',
               fontSize: '0.85rem',
               outline: 'none',
               boxSizing: 'border-box',
+              boxShadow: '0 2px 8px rgba(42, 36, 55, 0.03)',
             }}
           />
         </div>
       </div>
 
-      {/* Data Table matching Figma Screen 03 */}
+      {/* Data Table */}
       <div
         style={{
-          background: '#0d121f',
-          border: '1px solid #1e293b',
-          borderRadius: '1rem',
+          background: '#ffffff',
+          border: '1px solid #f0dcc8',
+          borderRadius: '1.25rem',
           overflow: 'hidden',
+          boxShadow: '0 4px 20px rgba(42, 36, 55, 0.04)',
         }}
       >
         {loading ? (
-          <div style={{ padding: '3rem', textAlign: 'center', color: '#64748b' }}>Cargando entradas...</div>
+          <div style={{ padding: '3rem', textAlign: 'center', color: '#5e566e' }}>Cargando entradas...</div>
         ) : filteredPosts.length === 0 ? (
-          <div style={{ padding: '3rem', textAlign: 'center', color: '#64748b' }}>
+          <div style={{ padding: '3rem', textAlign: 'center', color: '#5e566e' }}>
             No se encontraron entradas en esta sección.
           </div>
         ) : (
@@ -263,18 +267,18 @@ export const PostsManager: React.FC = () => {
               <thead>
                 <tr
                   style={{
-                    background: '#111827',
-                    borderBottom: '1px solid #1e293b',
+                    background: '#fdebd8',
+                    borderBottom: '1px solid #f0dcc8',
                     fontSize: '0.75rem',
-                    color: '#64748b',
+                    color: '#2a2437',
                     textTransform: 'uppercase',
                   }}
                 >
-                  <th style={{ padding: '0.85rem 1.25rem', fontWeight: 600 }}>TÍTULO</th>
-                  <th style={{ padding: '0.85rem 1rem', fontWeight: 600 }}>CATEGORÍA</th>
-                  <th style={{ padding: '0.85rem 1rem', fontWeight: 600 }}>ESTADO</th>
-                  <th style={{ padding: '0.85rem 1rem', fontWeight: 600 }}>ACTUALIZADA</th>
-                  <th style={{ padding: '0.85rem 1.25rem', fontWeight: 600, textAlign: 'right' }}>ACCIONES</th>
+                  <th style={{ padding: '0.85rem 1.25rem', fontWeight: 700 }}>TÍTULO</th>
+                  <th style={{ padding: '0.85rem 1rem', fontWeight: 700 }}>CATEGORÍA</th>
+                  <th style={{ padding: '0.85rem 1rem', fontWeight: 700 }}>ESTADO</th>
+                  <th style={{ padding: '0.85rem 1rem', fontWeight: 700 }}>ACTUALIZADA</th>
+                  <th style={{ padding: '0.85rem 1.25rem', fontWeight: 700, textAlign: 'right' }}>ACCIONES</th>
                 </tr>
               </thead>
               <tbody>
@@ -282,15 +286,15 @@ export const PostsManager: React.FC = () => {
                   <tr
                     key={p.id}
                     style={{
-                      borderBottom: '1px solid rgba(30, 41, 59, 0.7)',
+                      borderBottom: '1px solid #f5e6d8',
                       transition: 'background 0.15s ease',
                     }}
                   >
                     <td style={{ padding: '1rem 1.25rem' }}>
-                      <div style={{ fontWeight: 600, color: '#fff', fontSize: '0.95rem', marginBottom: '0.2rem' }}>
+                      <div style={{ fontWeight: 700, color: '#2a2437', fontSize: '0.95rem', marginBottom: '0.2rem' }}>
                         {p.title}
                       </div>
-                      <div style={{ fontSize: '0.75rem', color: '#64748b', fontFamily: 'monospace' }}>
+                      <div style={{ fontSize: '0.75rem', color: '#5e566e', fontFamily: 'monospace' }}>
                         /{p.slug}
                       </div>
                     </td>
@@ -302,53 +306,48 @@ export const PostsManager: React.FC = () => {
                               key={c.id}
                               style={{
                                 fontSize: '0.75rem',
-                                color: '#818cf8',
-                                background: 'rgba(99, 102, 241, 0.1)',
-                                padding: '0.15rem 0.5rem',
+                                color: '#b8400f',
+                                background: '#fdebd8',
+                                border: '1px solid #fed7aa',
+                                padding: '0.15rem 0.55rem',
                                 borderRadius: '9999px',
+                                fontWeight: 600,
                               }}
                             >
                               {c.name}
                             </span>
                           ))
                         ) : (
-                          <span style={{ fontSize: '0.75rem', color: '#475569' }}>—</span>
+                          <span style={{ fontSize: '0.75rem', color: '#8a8296' }}>—</span>
                         )}
                       </div>
                     </td>
                     <td style={{ padding: '1rem' }}>
                       <span
                         style={{
-                          padding: '0.2rem 0.6rem',
+                          padding: '0.2rem 0.65rem',
                           borderRadius: '9999px',
                           fontSize: '0.75rem',
-                          fontWeight: 600,
+                          fontWeight: 700,
                           textTransform: 'uppercase',
                           background:
                             p.status === 'published'
-                              ? 'rgba(16, 185, 129, 0.15)'
+                              ? '#dcf3ee'
                               : p.status === 'archived'
-                              ? 'rgba(100, 116, 139, 0.2)'
-                              : 'rgba(245, 158, 11, 0.15)',
+                              ? '#f1f0f4'
+                              : '#fdebd8',
                           color:
                             p.status === 'published'
-                              ? '#34d399'
+                              ? '#0f6b60'
                               : p.status === 'archived'
-                              ? '#94a3b8'
-                              : '#fbbf24',
-                          border: `1px solid ${
-                            p.status === 'published'
-                              ? 'rgba(16, 185, 129, 0.3)'
-                              : p.status === 'archived'
-                              ? 'rgba(100, 116, 139, 0.3)'
-                              : 'rgba(245, 158, 11, 0.3)'
-                          }`,
+                              ? '#5e566e'
+                              : '#b8400f',
                         }}
                       >
                         {p.status === 'published' ? 'Publicado' : p.status === 'archived' ? 'Archivado' : 'Borrador'}
                       </span>
                     </td>
-                    <td style={{ padding: '1rem', color: '#64748b', fontSize: '0.85rem' }}>
+                    <td style={{ padding: '1rem', color: '#5e566e', fontSize: '0.85rem' }}>
                       {new Date(p.updated_at).toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric' })}
                     </td>
                     <td style={{ padding: '1rem 1.25rem', textAlign: 'right' }}>
@@ -375,7 +374,7 @@ export const PostsManager: React.FC = () => {
                         <button
                           onClick={() => handleShowStats(p)}
                           title="Estadísticas de visitas"
-                          style={actionBtnStyle}
+                          style={{ ...actionBtnStyle, color: '#b8400f' }}
                         >
                           <BarChart2 size={15} />
                         </button>
@@ -385,7 +384,7 @@ export const PostsManager: React.FC = () => {
                           <button
                             onClick={() => handleUnpublish(p.id)}
                             title="Despublicar"
-                            style={{ ...actionBtnStyle, color: '#f87171' }}
+                            style={{ ...actionBtnStyle, color: '#ef4444' }}
                           >
                             <EyeOff size={15} />
                           </button>
@@ -393,7 +392,7 @@ export const PostsManager: React.FC = () => {
                           <button
                             onClick={() => handlePublish(p.id)}
                             title="Publicar en el sitio"
-                            style={{ ...actionBtnStyle, color: '#34d399' }}
+                            style={{ ...actionBtnStyle, color: '#0f6b60' }}
                           >
                             <Globe size={15} />
                           </button>
@@ -422,7 +421,7 @@ export const PostsManager: React.FC = () => {
                         <button
                           onClick={() => handleDelete(p.id)}
                           title="Eliminar"
-                          style={{ ...actionBtnStyle, color: '#f87171' }}
+                          style={{ ...actionBtnStyle, color: '#ef4444' }}
                         >
                           <Trash2 size={15} />
                         </button>
@@ -447,7 +446,7 @@ export const PostsManager: React.FC = () => {
         />
       )}
 
-      {/* Post Preview Modal (Figma 05) */}
+      {/* Post Preview Modal */}
       {previewPost && (
         <PostPreviewModal
           post={previewPost}
@@ -473,25 +472,27 @@ export const PostsManager: React.FC = () => {
 };
 
 const tabButtonStyle = (isActive: boolean): React.CSSProperties => ({
-  background: isActive ? '#1e293b' : 'transparent',
-  color: isActive ? '#fff' : '#94a3b8',
+  background: isActive ? '#ff7a59' : 'transparent',
+  color: isActive ? '#ffffff' : '#5e566e',
   border: 'none',
-  padding: '0.45rem 0.85rem',
-  borderRadius: '0.45rem',
+  padding: '0.5rem 0.95rem',
+  borderRadius: '0.6rem',
   fontSize: '0.85rem',
-  fontWeight: 600,
+  fontWeight: isActive ? 700 : 500,
   cursor: 'pointer',
   transition: 'all 0.15s ease',
+  boxShadow: isActive ? '0 2px 8px rgba(255, 122, 89, 0.3)' : 'none',
 });
 
 const actionBtnStyle: React.CSSProperties = {
-  background: '#1e293b',
-  color: '#94a3b8',
-  border: '1px solid #334155',
-  borderRadius: '0.4rem',
-  padding: '0.4rem 0.55rem',
+  background: '#fdebd8',
+  color: '#2a2437',
+  border: '1px solid #fed7aa',
+  borderRadius: '0.5rem',
+  padding: '0.45rem 0.6rem',
   cursor: 'pointer',
   display: 'inline-flex',
   alignItems: 'center',
   justifyContent: 'center',
+  transition: 'all 0.15s ease',
 };

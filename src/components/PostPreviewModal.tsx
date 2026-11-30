@@ -20,65 +20,60 @@ export const PostPreviewModal: React.FC<Props> = ({ post, onClose, onEdit }) => 
       style={{
         position: 'fixed',
         inset: 0,
-        background: '#090d16',
+        background: '#fff7ed',
         zIndex: 1050,
         overflowY: 'auto',
         display: 'flex',
         flexDirection: 'column',
+        color: '#2a2437',
       }}
     >
-      {/* Top Banner matching Figma Screen 05 */}
+      {/* Top Banner */}
       <header
         style={{
           position: 'sticky',
           top: 0,
           zIndex: 10,
-          background: '#0f172a',
-          borderBottom: '1px solid #1e293b',
+          background: '#2a2437',
+          borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
           padding: '0.85rem 2rem',
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
           flexWrap: 'wrap',
           gap: '1rem',
+          color: '#ffffff',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: '#38bdf8', fontWeight: 700 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: '#ff7a59', fontWeight: 800 }}>
             <ShieldCheck size={20} />
             <span>Vista previa de equipo</span>
           </div>
           <span
             style={{
-              padding: '0.2rem 0.6rem',
+              padding: '0.2rem 0.65rem',
               borderRadius: '9999px',
               fontSize: '0.75rem',
-              fontWeight: 600,
+              fontWeight: 700,
               textTransform: 'uppercase',
               background:
                 post.status === 'published'
-                  ? 'rgba(16, 185, 129, 0.15)'
+                  ? '#dcf3ee'
                   : post.status === 'archived'
-                  ? 'rgba(100, 116, 139, 0.2)'
-                  : 'rgba(245, 158, 11, 0.15)',
+                  ? '#f1f0f4'
+                  : '#fdebd8',
               color:
                 post.status === 'published'
-                  ? '#34d399'
+                  ? '#0f6b60'
                   : post.status === 'archived'
-                  ? '#94a3b8'
-                  : '#fbbf24',
-              border: `1px solid ${
-                post.status === 'published'
-                  ? 'rgba(16, 185, 129, 0.3)'
-                  : post.status === 'archived'
-                  ? 'rgba(100, 116, 139, 0.3)'
-                  : 'rgba(245, 158, 11, 0.3)'
-              }`,
+                  ? '#5e566e'
+                  : '#b8400f',
             }}
           >
             {post.status === 'published' ? 'Publicado' : post.status === 'archived' ? 'Archivado' : 'Borrador'}
           </span>
-          <span style={{ fontSize: '0.8rem', color: '#64748b' }}>
+          <span style={{ fontSize: '0.8rem', color: '#c4bccc' }}>
             Solo visible para administradores
           </span>
         </div>
@@ -90,14 +85,15 @@ export const PostPreviewModal: React.FC<Props> = ({ post, onClose, onEdit }) => 
               display: 'flex',
               alignItems: 'center',
               gap: '0.4rem',
-              background: '#1e293b',
-              color: '#f8fafc',
-              border: '1px solid #334155',
-              padding: '0.5rem 1rem',
-              borderRadius: '0.5rem',
+              background: '#ff7a59',
+              color: '#2a2437',
+              border: 'none',
+              padding: '0.55rem 1.15rem',
+              borderRadius: '0.65rem',
               fontSize: '0.875rem',
-              fontWeight: 600,
+              fontWeight: 700,
               cursor: 'pointer',
+              boxShadow: '0 4px 12px rgba(255, 122, 89, 0.35)',
             }}
           >
             <Edit3 size={16} /> Editar entrada
@@ -107,7 +103,7 @@ export const PostPreviewModal: React.FC<Props> = ({ post, onClose, onEdit }) => 
             style={{
               background: 'transparent',
               border: 'none',
-              color: '#94a3b8',
+              color: '#c4bccc',
               cursor: 'pointer',
               padding: '0.5rem',
             }}
@@ -117,7 +113,7 @@ export const PostPreviewModal: React.FC<Props> = ({ post, onClose, onEdit }) => 
         </div>
       </header>
 
-      {/* Article Content matching Figma Screen 05 / 12 (editorial centered 760px column) */}
+      {/* Article Content */}
       <main style={{ flex: 1, padding: '3rem 1.5rem', maxWidth: '780px', margin: '0 auto', width: '100%', boxSizing: 'border-box' }}>
         <div style={{ marginBottom: '1rem', display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
           {post.categories?.map((c) => (
@@ -125,12 +121,12 @@ export const PostPreviewModal: React.FC<Props> = ({ post, onClose, onEdit }) => 
               key={c.id}
               style={{
                 fontSize: '0.75rem',
-                fontWeight: 600,
-                color: '#818cf8',
-                background: 'rgba(99, 102, 241, 0.12)',
+                fontWeight: 700,
+                color: '#0f6b60',
+                background: '#dcf3ee',
+                border: '1px solid #b7e8de',
                 padding: '0.2rem 0.65rem',
                 borderRadius: '9999px',
-                border: '1px solid rgba(99, 102, 241, 0.25)',
               }}
             >
               {c.name}
@@ -143,7 +139,7 @@ export const PostPreviewModal: React.FC<Props> = ({ post, onClose, onEdit }) => 
             fontSize: '2.5rem',
             fontWeight: 800,
             letterSpacing: '-0.025em',
-            color: '#fff',
+            color: '#2a2437',
             lineHeight: 1.2,
             margin: '0 0 1rem',
           }}
@@ -156,20 +152,20 @@ export const PostPreviewModal: React.FC<Props> = ({ post, onClose, onEdit }) => 
             display: 'flex',
             alignItems: 'center',
             gap: '1rem',
-            color: '#64748b',
+            color: '#5e566e',
             fontSize: '0.875rem',
             marginBottom: '2rem',
             paddingBottom: '1.25rem',
-            borderBottom: '1px solid #1e293b',
+            borderBottom: '1px solid #f0dcc8',
             flexWrap: 'wrap',
           }}
         >
           <span style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-            <Calendar size={15} /> {dateFormatted}
+            <Calendar size={15} color="#ff7a59" /> {dateFormatted}
           </span>
           {post.tags?.length > 0 && (
             <span style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-              <Tag size={15} />
+              <Tag size={15} color="#0f6b60" />
               {post.tags.map((t) => `#${t.name}`).join(' ')}
             </span>
           )}
@@ -179,40 +175,23 @@ export const PostPreviewModal: React.FC<Props> = ({ post, onClose, onEdit }) => 
         {(post.cover_url || post.cover) && (
           <div
             style={{
-              width: '100%',
-              borderRadius: '0.75rem',
-              overflow: 'hidden',
               marginBottom: '2.5rem',
-              border: '1px solid #1e293b',
-              background: '#0d121f',
+              borderRadius: '1rem',
+              overflow: 'hidden',
+              border: '1px solid #f0dcc8',
+              maxHeight: '440px',
+              background: '#fdebd8',
             }}
           >
             <img
               src={post.cover_url || post.cover || ''}
               alt={post.title}
-              style={{ width: '100%', height: 'auto', maxHeight: '420px', objectFit: 'cover', display: 'block' }}
+              style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
             />
           </div>
         )}
 
-        {/* Excerpt callout */}
-        {post.excerpt && (
-          <div
-            style={{
-              fontSize: '1.15rem',
-              lineHeight: 1.6,
-              color: '#94a3b8',
-              fontStyle: 'italic',
-              marginBottom: '2rem',
-              paddingLeft: '1.25rem',
-              borderLeft: '3px solid #6366f1',
-            }}
-          >
-            {post.excerpt}
-          </div>
-        )}
-
-        {/* Markdown Rendered Body */}
+        {/* Rendered HTML */}
         <div
           className="markdown-preview-body"
           dangerouslySetInnerHTML={{ __html: renderedHtml }}

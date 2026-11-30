@@ -71,10 +71,10 @@ export const TaxonomiesView: React.FC = () => {
   return (
     <div>
       <div style={{ marginBottom: '2rem' }}>
-        <h2 style={{ fontSize: '1.75rem', fontWeight: 800, margin: '0 0 0.5rem', color: '#fff' }}>
+        <h2 style={{ fontSize: '1.85rem', fontWeight: 800, margin: '0 0 0.35rem', color: '#2a2437', letterSpacing: '-0.02em' }}>
           Categorías y Etiquetas
         </h2>
-        <p style={{ color: '#94a3b8', fontSize: '0.9rem', margin: 0 }}>
+        <p style={{ color: '#5e566e', fontSize: '0.95rem', margin: 0 }}>
           Organiza las entradas de tu blog mediante taxonomías jerárquicas y etiquetas
         </p>
       </div>
@@ -83,15 +83,16 @@ export const TaxonomiesView: React.FC = () => {
         <div
           style={{
             padding: '0.75rem 1rem',
-            borderRadius: '0.5rem',
+            borderRadius: '0.75rem',
             marginBottom: '1.5rem',
             fontSize: '0.9rem',
+            fontWeight: 600,
             display: 'flex',
             alignItems: 'center',
             gap: '0.5rem',
-            background: msg.type === 'success' ? 'rgba(16, 185, 129, 0.15)' : 'rgba(239, 68, 68, 0.15)',
-            color: msg.type === 'success' ? '#6ee7b7' : '#fca5a5',
-            border: `1px solid ${msg.type === 'success' ? 'rgba(16, 185, 129, 0.3)' : 'rgba(239, 68, 68, 0.3)'}`,
+            background: msg.type === 'success' ? '#dcf3ee' : '#fdebd8',
+            color: msg.type === 'success' ? '#0f6b60' : '#b8400f',
+            border: `1px solid ${msg.type === 'success' ? '#b7e8de' : '#fed7aa'}`,
           }}
         >
           {msg.type === 'success' ? <Check size={18} /> : <AlertCircle size={18} />}
@@ -100,35 +101,36 @@ export const TaxonomiesView: React.FC = () => {
       )}
 
       {loading ? (
-        <div style={{ color: '#94a3b8', padding: '2rem 0' }}>Cargando taxonomías...</div>
+        <div style={{ color: '#5e566e', padding: '2rem 0' }}>Cargando taxonomías...</div>
       ) : (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(380px, 1fr))', gap: '2rem' }}>
-          {/* Card Categorías matching Figma 07 */}
+          {/* Card Categorías */}
           <div
             style={{
-              background: '#0d121f',
-              border: '1px solid #1e293b',
-              borderRadius: '1rem',
+              background: '#ffffff',
+              border: '1px solid #f0dcc8',
+              borderRadius: '1.25rem',
               padding: '1.5rem',
+              boxShadow: '0 4px 20px rgba(42, 36, 55, 0.04)',
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '1.25rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', marginBottom: '1.25rem' }}>
               <div
                 style={{
-                  width: '32px',
-                  height: '32px',
-                  borderRadius: '0.5rem',
-                  background: 'rgba(99, 102, 241, 0.15)',
-                  color: '#818cf8',
+                  width: '36px',
+                  height: '36px',
+                  borderRadius: '0.65rem',
+                  background: '#fdebd8',
+                  color: '#b8400f',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                 }}
               >
-                <FolderTree size={18} />
+                <FolderTree size={20} />
               </div>
               <div>
-                <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 700, color: '#fff' }}>
+                <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 800, color: '#2a2437' }}>
                   Categorías ({categories.length})
                 </h3>
               </div>
@@ -146,28 +148,29 @@ export const TaxonomiesView: React.FC = () => {
                   style={{
                     flex: 1,
                     padding: '0.65rem 0.85rem',
-                    borderRadius: '0.5rem',
-                    background: '#090d16',
-                    border: '1px solid #334155',
-                    color: '#fff',
-                    fontSize: '0.85rem',
+                    borderRadius: '0.65rem',
+                    background: '#fffbf7',
+                    border: '1px solid #f0dcc8',
+                    color: '#2a2437',
+                    fontSize: '0.875rem',
                     outline: 'none',
                   }}
                 />
                 <button
                   type="submit"
                   style={{
-                    background: '#6366f1',
-                    color: '#fff',
+                    background: 'linear-gradient(135deg, #ff7a59 0%, #ff6440 100%)',
+                    color: '#ffffff',
                     border: 'none',
-                    borderRadius: '0.5rem',
-                    padding: '0.65rem 1rem',
-                    fontWeight: 600,
+                    borderRadius: '0.65rem',
+                    padding: '0.65rem 1.15rem',
+                    fontWeight: 700,
                     fontSize: '0.85rem',
                     cursor: 'pointer',
                     display: 'flex',
                     alignItems: 'center',
                     gap: '0.3rem',
+                    boxShadow: '0 4px 12px rgba(255, 122, 89, 0.3)',
                   }}
                 >
                   <Plus size={16} /> Agregar
@@ -178,7 +181,7 @@ export const TaxonomiesView: React.FC = () => {
             {/* List of categories */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', maxHeight: '350px', overflowY: 'auto' }}>
               {categories.length === 0 ? (
-                <div style={{ color: '#64748b', fontSize: '0.85rem' }}>No hay categorías creadas.</div>
+                <div style={{ color: '#5e566e', fontSize: '0.85rem' }}>No hay categorías creadas.</div>
               ) : (
                 categories.map((c) => (
                   <div
@@ -187,23 +190,25 @@ export const TaxonomiesView: React.FC = () => {
                       display: 'flex',
                       justifyContent: 'space-between',
                       alignItems: 'center',
-                      background: '#111827',
-                      border: '1px solid #1e293b',
-                      borderRadius: '0.5rem',
+                      background: '#fffbf7',
+                      border: '1px solid #f0dcc8',
+                      borderRadius: '0.65rem',
                       padding: '0.75rem 1rem',
                     }}
                   >
                     <div>
-                      <div style={{ fontWeight: 600, color: '#fff', fontSize: '0.9rem' }}>{c.name}</div>
-                      <div style={{ fontSize: '0.75rem', color: '#64748b', fontFamily: 'monospace' }}>/{c.slug}</div>
+                      <div style={{ fontWeight: 700, color: '#2a2437', fontSize: '0.9rem' }}>{c.name}</div>
+                      <div style={{ fontSize: '0.75rem', color: '#5e566e', fontFamily: 'monospace' }}>/{c.slug}</div>
                     </div>
                     <span
                       style={{
                         fontSize: '0.75rem',
-                        color: '#818cf8',
-                        background: 'rgba(99, 102, 241, 0.1)',
-                        padding: '0.2rem 0.5rem',
+                        color: '#b8400f',
+                        background: '#fdebd8',
+                        border: '1px solid #fed7aa',
+                        padding: '0.2rem 0.55rem',
                         borderRadius: '9999px',
+                        fontWeight: 700,
                       }}
                     >
                       ID #{c.id}
@@ -214,32 +219,33 @@ export const TaxonomiesView: React.FC = () => {
             </div>
           </div>
 
-          {/* Card Etiquetas matching Figma 07 */}
+          {/* Card Etiquetas */}
           <div
             style={{
-              background: '#0d121f',
-              border: '1px solid #1e293b',
-              borderRadius: '1rem',
+              background: '#ffffff',
+              border: '1px solid #f0dcc8',
+              borderRadius: '1.25rem',
               padding: '1.5rem',
+              boxShadow: '0 4px 20px rgba(42, 36, 55, 0.04)',
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '1.25rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', marginBottom: '1.25rem' }}>
               <div
                 style={{
-                  width: '32px',
-                  height: '32px',
-                  borderRadius: '0.5rem',
-                  background: 'rgba(56, 189, 248, 0.15)',
-                  color: '#38bdf8',
+                  width: '36px',
+                  height: '36px',
+                  borderRadius: '0.65rem',
+                  background: '#dcf3ee',
+                  color: '#0f6b60',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                 }}
               >
-                <Tag size={18} />
+                <Tag size={20} />
               </div>
               <div>
-                <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 700, color: '#fff' }}>
+                <h3 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 800, color: '#2a2437' }}>
                   Etiquetas ({tags.length})
                 </h3>
               </div>
@@ -256,28 +262,29 @@ export const TaxonomiesView: React.FC = () => {
                 style={{
                   flex: 1,
                   padding: '0.65rem 0.85rem',
-                  borderRadius: '0.5rem',
-                  background: '#090d16',
-                  border: '1px solid #334155',
-                  color: '#fff',
-                  fontSize: '0.85rem',
+                  borderRadius: '0.65rem',
+                  background: '#fffbf7',
+                  border: '1px solid #f0dcc8',
+                  color: '#2a2437',
+                  fontSize: '0.875rem',
                   outline: 'none',
                 }}
               />
               <button
                 type="submit"
                 style={{
-                  background: '#0284c7',
-                  color: '#fff',
+                  background: 'linear-gradient(135deg, #ff7a59 0%, #ff6440 100%)',
+                  color: '#ffffff',
                   border: 'none',
-                  borderRadius: '0.5rem',
-                  padding: '0.65rem 1rem',
-                  fontWeight: 600,
+                  borderRadius: '0.65rem',
+                  padding: '0.65rem 1.15rem',
+                  fontWeight: 700,
                   fontSize: '0.85rem',
                   cursor: 'pointer',
                   display: 'flex',
                   alignItems: 'center',
                   gap: '0.3rem',
+                  boxShadow: '0 4px 12px rgba(255, 122, 89, 0.3)',
                 }}
               >
                 <Plus size={16} /> Agregar
@@ -287,24 +294,25 @@ export const TaxonomiesView: React.FC = () => {
             {/* Tag Chips cloud */}
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', maxHeight: '350px', overflowY: 'auto' }}>
               {tags.length === 0 ? (
-                <div style={{ color: '#64748b', fontSize: '0.85rem' }}>No hay etiquetas creadas.</div>
+                <div style={{ color: '#5e566e', fontSize: '0.85rem' }}>No hay etiquetas creadas.</div>
               ) : (
                 tags.map((t) => (
                   <div
                     key={t.id}
                     style={{
-                      background: '#111827',
-                      border: '1px solid #1e293b',
-                      padding: '0.4rem 0.75rem',
+                      background: '#dcf3ee',
+                      border: '1px solid #b7e8de',
+                      padding: '0.4rem 0.8rem',
                       borderRadius: '9999px',
                       fontSize: '0.85rem',
-                      color: '#cbd5e1',
+                      color: '#0f6b60',
+                      fontWeight: 600,
                       display: 'flex',
                       alignItems: 'center',
                       gap: '0.4rem',
                     }}
                   >
-                    <span style={{ color: '#38bdf8' }}>#</span>
+                    <span style={{ color: '#ff7a59', fontWeight: 800 }}>#</span>
                     <span>{t.name}</span>
                   </div>
                 ))

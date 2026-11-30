@@ -244,8 +244,8 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
       style={{
         position: 'fixed',
         inset: 0,
-        background: '#090d16',
-        color: '#f8fafc',
+        background: '#fff7ed',
+        color: '#2a2437',
         zIndex: 1000,
         display: 'flex',
         flexDirection: 'column',
@@ -256,12 +256,13 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
       <header
         style={{
           height: '64px',
-          borderBottom: '1px solid #1e293b',
+          borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
           padding: '0 1.75rem',
-          background: '#0d121f',
+          background: '#2a2437',
+          color: '#ffffff',
           flexShrink: 0,
         }}
       >
@@ -271,7 +272,7 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
             style={{
               background: 'transparent',
               border: 'none',
-              color: '#94a3b8',
+              color: '#c4bccc',
               cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
@@ -282,40 +283,33 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
           >
             <ArrowLeft size={18} />
           </button>
-          <div style={{ fontSize: '0.95rem', color: '#94a3b8', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          <div style={{ fontSize: '0.95rem', color: '#c4bccc', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
             <span>Entradas</span>
             <span>/</span>
-            <span style={{ color: '#fff', fontWeight: 600 }}>
+            <span style={{ color: '#fff', fontWeight: 700 }}>
               {initialPost?.id ? 'Editar entrada' : 'Nueva entrada'}
             </span>
           </div>
           <span
             style={{
-              padding: '0.2rem 0.6rem',
+              padding: '0.2rem 0.65rem',
               borderRadius: '9999px',
               fontSize: '0.75rem',
-              fontWeight: 600,
+              fontWeight: 700,
               textTransform: 'uppercase',
               marginLeft: '0.5rem',
               background:
                 status === 'published'
-                  ? 'rgba(16, 185, 129, 0.15)'
+                  ? '#dcf3ee'
                   : status === 'archived'
-                  ? 'rgba(100, 116, 139, 0.2)'
-                  : 'rgba(245, 158, 11, 0.15)',
+                  ? '#f1f0f4'
+                  : '#fdebd8',
               color:
                 status === 'published'
-                  ? '#34d399'
+                  ? '#0f6b60'
                   : status === 'archived'
-                  ? '#94a3b8'
-                  : '#fbbf24',
-              border: `1px solid ${
-                status === 'published'
-                  ? 'rgba(16, 185, 129, 0.3)'
-                  : status === 'archived'
-                  ? 'rgba(100, 116, 139, 0.3)'
-                  : 'rgba(245, 158, 11, 0.3)'
-              }`,
+                  ? '#5e566e'
+                  : '#b8400f',
             }}
           >
             {status === 'published' ? 'Publicado' : status === 'archived' ? 'Archivado' : 'Borrador'}
@@ -328,8 +322,8 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
           <div
             style={{
               display: 'flex',
-              background: '#1e293b',
-              borderRadius: '0.5rem',
+              background: 'rgba(255, 255, 255, 0.08)',
+              borderRadius: '0.6rem',
               padding: '0.2rem',
               gap: '0.2rem',
             }}
@@ -338,11 +332,12 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
               onClick={() => setViewMode('editor')}
               title="Solo Editor"
               style={{
-                background: viewMode === 'editor' ? '#334155' : 'transparent',
-                color: viewMode === 'editor' ? '#fff' : '#94a3b8',
+                background: viewMode === 'editor' ? '#ff7a59' : 'transparent',
+                color: viewMode === 'editor' ? '#2a2437' : '#c4bccc',
+                fontWeight: viewMode === 'editor' ? 700 : 500,
                 border: 'none',
-                padding: '0.4rem 0.6rem',
-                borderRadius: '0.35rem',
+                padding: '0.4rem 0.65rem',
+                borderRadius: '0.45rem',
                 cursor: 'pointer',
                 display: 'flex',
                 alignItems: 'center',
@@ -356,11 +351,12 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
               onClick={() => setViewMode('split')}
               title="Vista Dividida"
               style={{
-                background: viewMode === 'split' ? '#334155' : 'transparent',
-                color: viewMode === 'split' ? '#fff' : '#94a3b8',
+                background: viewMode === 'split' ? '#ff7a59' : 'transparent',
+                color: viewMode === 'split' ? '#2a2437' : '#c4bccc',
+                fontWeight: viewMode === 'split' ? 700 : 500,
                 border: 'none',
-                padding: '0.4rem 0.6rem',
-                borderRadius: '0.35rem',
+                padding: '0.4rem 0.65rem',
+                borderRadius: '0.45rem',
                 cursor: 'pointer',
                 display: 'flex',
                 alignItems: 'center',
@@ -374,11 +370,12 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
               onClick={() => setViewMode('preview')}
               title="Solo Vista Previa"
               style={{
-                background: viewMode === 'preview' ? '#334155' : 'transparent',
-                color: viewMode === 'preview' ? '#fff' : '#94a3b8',
+                background: viewMode === 'preview' ? '#ff7a59' : 'transparent',
+                color: viewMode === 'preview' ? '#2a2437' : '#c4bccc',
+                fontWeight: viewMode === 'preview' ? 700 : 500,
                 border: 'none',
-                padding: '0.4rem 0.6rem',
-                borderRadius: '0.35rem',
+                padding: '0.4rem 0.65rem',
+                borderRadius: '0.45rem',
                 cursor: 'pointer',
                 display: 'flex',
                 alignItems: 'center',
@@ -394,11 +391,11 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
             onClick={() => handleSave(false)}
             disabled={saving}
             style={{
-              background: '#1e293b',
-              color: '#cbd5e1',
-              border: '1px solid #334155',
-              borderRadius: '0.5rem',
-              padding: '0.55rem 1.1rem',
+              background: 'rgba(255, 255, 255, 0.08)',
+              color: '#ffffff',
+              border: '1px solid rgba(255, 255, 255, 0.15)',
+              borderRadius: '0.65rem',
+              padding: '0.55rem 1.15rem',
               fontSize: '0.875rem',
               fontWeight: 600,
               cursor: saving ? 'not-allowed' : 'pointer',
@@ -411,18 +408,18 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
             onClick={() => handleSave(true)}
             disabled={saving}
             style={{
-              background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
-              color: '#fff',
+              background: 'linear-gradient(135deg, #ff7a59 0%, #ff6440 100%)',
+              color: '#ffffff',
               border: 'none',
-              borderRadius: '0.5rem',
-              padding: '0.55rem 1.25rem',
+              borderRadius: '0.65rem',
+              padding: '0.55rem 1.35rem',
               fontSize: '0.875rem',
-              fontWeight: 600,
+              fontWeight: 700,
               cursor: saving ? 'not-allowed' : 'pointer',
               display: 'flex',
               alignItems: 'center',
               gap: '0.4rem',
-              boxShadow: '0 2px 8px rgba(16, 185, 129, 0.3)',
+              boxShadow: '0 4px 12px rgba(255, 122, 89, 0.35)',
             }}
           >
             <Sparkles size={16} /> Publicar entrada
@@ -433,7 +430,7 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
             style={{
               background: 'transparent',
               border: 'none',
-              color: '#94a3b8',
+              color: '#c4bccc',
               cursor: 'pointer',
               padding: '0.4rem',
             }}
@@ -447,11 +444,12 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
       {error && (
         <div
           style={{
-            background: 'rgba(239, 68, 68, 0.15)',
-            borderBottom: '1px solid rgba(239, 68, 68, 0.3)',
-            color: '#fca5a5',
+            background: '#fdebd8',
+            borderBottom: '1px solid #fed7aa',
+            color: '#b8400f',
             padding: '0.6rem 1.75rem',
             fontSize: '0.875rem',
+            fontWeight: 600,
             display: 'flex',
             alignItems: 'center',
             gap: '0.5rem',

@@ -36,13 +36,13 @@ export function App() {
   };
 
   return (
-    <div style={{ display: 'flex', minHeight: '100vh', background: '#090d16', color: '#f8fafc' }}>
-      {/* Sidebar matching Figma "Barra lateral CMS" */}
+    <div style={{ display: 'flex', minHeight: '100vh', background: '#fff7ed', color: '#2a2437' }}>
+      {/* Sidebar with Landing's deep plum brand styling */}
       <aside
         style={{
           width: '260px',
-          background: '#0d121f',
-          borderRight: '1px solid #1e293b',
+          background: '#2a2437',
+          borderRight: '1px solid rgba(255, 255, 255, 0.08)',
           display: 'flex',
           flexDirection: 'column',
           padding: '1.5rem',
@@ -50,35 +50,41 @@ export function App() {
           flexShrink: 0,
         }}
       >
-        {/* Brand matching Figma */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '2.5rem' }}>
+        {/* Brand with Landing Logo & AnData Title */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', marginBottom: '2.5rem' }}>
           <div
             style={{
-              width: '2.25rem',
-              height: '2.25rem',
-              borderRadius: '0.6rem',
-              background: 'linear-gradient(135deg, #6366f1, #8b5cf6)',
+              width: '2.5rem',
+              height: '2.5rem',
+              borderRadius: '0.75rem',
+              background: '#ffffff',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              color: '#fff',
-              fontWeight: 800,
-              fontSize: '1.1rem',
-              boxShadow: '0 0 12px rgba(99,102,241,0.4)',
+              padding: '4px',
+              boxShadow: '0 4px 12px rgba(0, 0, 0, 0.25)',
+              flexShrink: 0,
             }}
           >
-            B
+            <img
+              src="/img/logo-dark.png"
+              alt="AnData Logo"
+              style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+              onError={(e) => {
+                (e.currentTarget as HTMLImageElement).src = '/img/logo.png';
+              }}
+            />
           </div>
           <div>
-            <div style={{ fontWeight: 800, fontSize: '1.05rem', letterSpacing: '-0.02em', color: '#fff' }}>
-              Mi blog · CMS
+            <div style={{ fontWeight: 800, fontSize: '1.15rem', letterSpacing: '-0.02em', color: '#ffffff' }}>
+              AnData
             </div>
-            <div style={{ fontSize: '0.75rem', color: '#64748b' }}>Panel de Control</div>
+            <div style={{ fontSize: '0.75rem', color: '#ff7a59', fontWeight: 600 }}>Panel Editorial</div>
           </div>
         </div>
 
-        {/* Navigation Items matching Figma */}
-        <nav style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem', flex: 1 }}>
+        {/* Navigation Items */}
+        <nav style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem', flex: 1 }}>
           <button
             onClick={() => setActiveTab('dashboard')}
             style={navItemStyle(activeTab === 'dashboard')}
@@ -112,8 +118,8 @@ export function App() {
           </button>
 
           {/* Quick External Links */}
-          <div style={{ marginTop: '2rem', borderTop: '1px solid #1e293b', paddingTop: '1.5rem' }}>
-            <div style={{ fontSize: '0.7rem', textTransform: 'uppercase', color: '#475569', fontWeight: 700, paddingLeft: '0.5rem', marginBottom: '0.6rem' }}>
+          <div style={{ marginTop: '2rem', borderTop: '1px solid rgba(255, 255, 255, 0.1)', paddingTop: '1.25rem' }}>
+            <div style={{ fontSize: '0.7rem', textTransform: 'uppercase', color: '#a39cb0', fontWeight: 700, paddingLeft: '0.5rem', marginBottom: '0.6rem' }}>
               Enlaces Rápidos
             </div>
             <a
@@ -131,11 +137,47 @@ export function App() {
               rel="noreferrer"
               style={linkStyle}
             >
-              <span>Ver Blog</span>
+              <span>Ver Blog AnData</span>
               <ExternalLink size={14} />
             </a>
           </div>
         </nav>
+
+        {/* User Profile Card with yo.jpg */}
+        <div
+          style={{
+            marginTop: 'auto',
+            marginBottom: '1rem',
+            padding: '0.65rem 0.75rem',
+            background: 'rgba(255, 255, 255, 0.06)',
+            borderRadius: '0.75rem',
+            border: '1px solid rgba(255, 255, 255, 0.08)',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '0.65rem',
+          }}
+        >
+          <img
+            src="/img/yo.jpg"
+            alt="Andrés Pérez"
+            style={{
+              width: '36px',
+              height: '36px',
+              borderRadius: '50%',
+              objectFit: 'cover',
+              border: '2px solid #ff7a59',
+              flexShrink: 0,
+            }}
+          />
+          <div style={{ overflow: 'hidden' }}>
+            <div style={{ fontSize: '0.85rem', fontWeight: 700, color: '#ffffff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+              Andrés Pérez
+            </div>
+            <div style={{ fontSize: '0.72rem', color: '#ff7a59', fontWeight: 600 }}>
+              Administrador
+            </div>
+          </div>
+        </div>
 
         {/* Logout button */}
         <button
@@ -144,22 +186,22 @@ export function App() {
             display: 'flex',
             alignItems: 'center',
             gap: '0.6rem',
-            padding: '0.75rem 1rem',
-            borderRadius: '0.5rem',
-            border: '1px solid #334155',
-            background: 'transparent',
-            color: '#f87171',
-            fontSize: '0.875rem',
+            padding: '0.65rem 1rem',
+            borderRadius: '0.6rem',
+            border: '1px solid rgba(239, 68, 68, 0.35)',
+            background: 'rgba(239, 68, 68, 0.1)',
+            color: '#fca5a5',
+            fontSize: '0.85rem',
             fontWeight: 600,
             cursor: 'pointer',
-            marginTop: 'auto',
+            transition: 'all 0.15s ease',
           }}
         >
           <LogOut size={16} /> Cerrar Sesión
         </button>
       </aside>
 
-      {/* Main Content Area */}
+      {/* Main Content Area in Landing's Warm Cream */}
       <main style={{ flex: 1, padding: '2.5rem', overflowY: 'auto', maxHeight: '100vh', boxSizing: 'border-box' }}>
         <div style={{ maxWidth: '1180px', margin: '0 auto' }}>
           {activeTab === 'dashboard' && (
@@ -195,26 +237,29 @@ const navItemStyle = (isActive: boolean): React.CSSProperties => ({
   alignItems: 'center',
   gap: '0.75rem',
   padding: '0.75rem 1rem',
-  borderRadius: '0.65rem',
+  borderRadius: '0.75rem',
   border: 'none',
-  background: isActive ? 'rgba(99, 102, 241, 0.15)' : 'transparent',
-  color: isActive ? '#818cf8' : '#94a3b8',
-  fontWeight: 600,
+  background: isActive ? '#ff7a59' : 'transparent',
+  color: isActive ? '#2a2437' : '#e2dbe8',
+  fontWeight: isActive ? 700 : 500,
   fontSize: '0.9rem',
   cursor: 'pointer',
   textAlign: 'left',
   transition: 'all 0.15s ease',
   width: '100%',
+  boxShadow: isActive ? '0 4px 14px rgba(255, 122, 89, 0.35)' : 'none',
 });
 
 const linkStyle: React.CSSProperties = {
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'space-between',
-  padding: '0.5rem',
-  color: '#94a3b8',
+  padding: '0.55rem 0.75rem',
+  borderRadius: '0.5rem',
+  color: '#c4bccc',
   fontSize: '0.825rem',
   textDecoration: 'none',
+  transition: 'all 0.15s ease',
 };
 
 export default App;
