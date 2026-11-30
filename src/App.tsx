@@ -117,21 +117,21 @@ export function App() {
               Enlaces Rápidos
             </div>
             <a
-              href={import.meta.env.VITE_BLOG_URL || 'http://localhost:4321'}
+              href={import.meta.env.VITE_LANDING_URL || 'https://perezandres30.github.io/Landing_Presentation/'}
               target="_blank"
               rel="noreferrer"
               style={linkStyle}
             >
-              <span>Ver Blog (Astro)</span>
+              <span>Ver Landing</span>
               <ExternalLink size={14} />
             </a>
             <a
-              href={`${import.meta.env.VITE_API_URL || 'http://localhost:8000'}/docs`}
+              href={import.meta.env.VITE_BLOG_URL || 'https://perezandres30.github.io/blog/'}
               target="_blank"
               rel="noreferrer"
               style={linkStyle}
             >
-              <span>Swagger API Docs</span>
+              <span>Ver Blog</span>
               <ExternalLink size={14} />
             </a>
           </div>
