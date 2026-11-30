@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { api, type Post } from '../api';
-import { FileText, Globe, Clock, Plus, ArrowUpRight, Eye } from 'lucide-react';
+import { api, type Post, type PostStats } from '../api';
+import { FileText, Globe, Clock, Plus, ArrowUpRight, Eye, X, BarChart2 } from 'lucide-react';
 
 interface Props {
   onNewPost: () => void;
@@ -11,12 +11,37 @@ interface Props {
 export const DashboardView: React.FC<Props> = ({ onNewPost, onEditPost, onViewPosts }) => {
   const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
+  const [statsMap, setStatsMap] = useState<Record<number, number>>({});
+  const [totalViews, setTotalViews] = useState<number | null>(null);
+  const [selectedStats, setSelectedStats] = useState<PostStats | null>(null);
 
   useEffect(() => {
     const load = async () => {
       try {
         const data = await api.getPosts();
         setPosts(data || []);
+
+        // Load metrics for published posts in parallel
+        const published = (data || []).filter((p) => p.status === 'published');
+        if (published.length > 0) {
+          const results = await Promise.allSettled(
+            published.map((p) => api.getPostStats(p.id))
+          );
+          const map: Record<number, number> = {};
+          let sum = 0;
+          let hasStats = false;
+          results.forEach((res, idx) => {
+            if (res.status === 'fulfilled' && res.value) {
+              map[published[idx].id] = res.value.views || 0;
+              sum += res.value.views || 0;
+              hasStats = true;
+            }
+          });
+          setStatsMap(map);
+          if (hasStats) {
+            setTotalViews(sum);
+          }
+        }
       } catch (err) {
         console.error(err);
       } finally {
@@ -101,13 +126,17 @@ export const DashboardView: React.FC<Props> = ({ onNewPost, onEditPost, onViewPo
 
         <div style={kpiCardStyle}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.75rem' }}>
-            <span style={{ fontSize: '0.85rem', color: '#94a3b8', fontWeight: 600 }}>Métricas activas</span>
+            <span style={{ fontSize: '0.85rem', color: '#94a3b8', fontWeight: 600 }}>Total de Visitas</span>
             <div style={{ ...iconContainerStyle, color: '#38bdf8', background: 'rgba(56, 189, 248, 0.12)' }}>
               <Eye size={18} />
             </div>
           </div>
-          <div style={{ fontSize: '2rem', fontWeight: 800, color: '#38bdf8' }}>GraphQL</div>
-          <div style={{ fontSize: '0.75rem', color: '#64748b', marginTop: '0.35rem' }}>API de analítica conectada</div>
+          <div style={{ fontSize: '2rem', fontWeight: 800, color: '#38bdf8' }}>
+            {loading ? '...' : totalViews !== null ? totalViews.toLocaleString() : '0'}
+          </div>
+          <div style={{ fontSize: '0.75rem', color: '#64748b', marginTop: '0.35rem' }}>
+            {totalViews !== null ? 'Visitas registradas por métricas' : 'Esperando visitas al blog'}
+          </div>
         </div>
       </div>
 
@@ -158,6 +187,7 @@ export const DashboardView: React.FC<Props> = ({ onNewPost, onEditPost, onViewPo
                   <tr style={{ borderBottom: '1px solid #1e293b', fontSize: '0.75rem', color: '#64748b', textTransform: 'uppercase' }}>
                     <th style={{ padding: '0.75rem 0.5rem', fontWeight: 600 }}>TÍTULO</th>
                     <th style={{ padding: '0.75rem 0.5rem', fontWeight: 600 }}>ESTADO</th>
+                    <th style={{ padding: '0.75rem 0.5rem', fontWeight: 600 }}>VISITAS</th>
                     <th style={{ padding: '0.75rem 0.5rem', fontWeight: 600 }}>ACTUALIZADA</th>
                     <th style={{ padding: '0.75rem 0.5rem', fontWeight: 600, textAlign: 'right' }}>ACCIÓN</th>
                   </tr>
@@ -195,6 +225,33 @@ export const DashboardView: React.FC<Props> = ({ onNewPost, onEditPost, onViewPo
                         >
                           {p.status === 'published' ? 'Publicado' : p.status === 'archived' ? 'Archivado' : 'Borrador'}
                         </span>
+                      </td>
+                      <td style={{ padding: '0.85rem 0.5rem' }}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            api.getPostStats(p.id).then(setSelectedStats).catch((err) => {
+                              alert('No se pudieron obtener métricas: ' + err.message);
+                            });
+                          }}
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '0.35rem',
+                            background: 'rgba(56, 189, 248, 0.08)',
+                            border: '1px solid rgba(56, 189, 248, 0.25)',
+                            borderRadius: '0.4rem',
+                            padding: '0.2rem 0.5rem',
+                            color: statsMap[p.id] ? '#38bdf8' : '#94a3b8',
+                            fontSize: '0.8rem',
+                            fontWeight: 600,
+                            cursor: 'pointer',
+                          }}
+                          title="Clic para ver detalle de analítica"
+                        >
+                          <Eye size={13} color="#38bdf8" />
+                          <span>{statsMap[p.id] !== undefined ? statsMap[p.id] : (p.status === 'published' ? '0' : '—')}</span>
+                        </button>
                       </td>
                       <td style={{ padding: '0.85rem 0.5rem', color: '#64748b', fontSize: '0.8rem' }}>
                         {new Date(p.updated_at).toLocaleDateString('es-MX', { day: '2-digit', month: 'short' })}
@@ -278,6 +335,94 @@ export const DashboardView: React.FC<Props> = ({ onNewPost, onEditPost, onViewPo
           </div>
         </div>
       </div>
+
+      {/* Stats Modal */}
+      {selectedStats && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(0, 0, 0, 0.75)',
+            backdropFilter: 'blur(4px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 100,
+            padding: '1rem',
+          }}
+        >
+          <div
+            style={{
+              background: '#0f172a',
+              border: '1px solid #1e293b',
+              borderRadius: '1rem',
+              width: '100%',
+              maxWidth: '480px',
+              padding: '1.75rem',
+              boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.5)',
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+                <div style={{ width: '32px', height: '32px', borderRadius: '0.5rem', background: 'rgba(56, 189, 248, 0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#38bdf8' }}>
+                  <BarChart2 size={18} />
+                </div>
+                <h3 style={{ margin: 0, fontSize: '1.15rem', color: '#fff', fontWeight: 700 }}>
+                  Analítica de Lectura
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedStats(null)}
+                style={{ background: 'none', border: 'none', color: '#64748b', cursor: 'pointer', padding: '0.25rem' }}
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1.5rem' }}>
+              <div style={{ background: '#1e293b', padding: '1rem', borderRadius: '0.75rem', border: '1px solid #334155' }}>
+                <div style={{ color: '#94a3b8', fontSize: '0.8rem', fontWeight: 600, marginBottom: '0.35rem' }}>Visitas Totales</div>
+                <div style={{ fontSize: '1.75rem', fontWeight: 800, color: '#38bdf8' }}>{selectedStats.views}</div>
+              </div>
+              <div style={{ background: '#1e293b', padding: '1rem', borderRadius: '0.75rem', border: '1px solid #334155' }}>
+                <div style={{ color: '#94a3b8', fontSize: '0.8rem', fontWeight: 600, marginBottom: '0.35rem' }}>Sesiones Únicas</div>
+                <div style={{ fontSize: '1.75rem', fontWeight: 800, color: '#a78bfa' }}>{selectedStats.unique_sessions}</div>
+              </div>
+            </div>
+
+            <div style={{ background: '#111827', padding: '0.85rem 1rem', borderRadius: '0.5rem', border: '1px solid #1e293b', fontSize: '0.825rem', color: '#94a3b8', marginBottom: '1.5rem' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.35rem' }}>
+                <span>Última visita registrada:</span>
+                <span style={{ color: '#fff', fontWeight: 600 }}>
+                  {selectedStats.last_view_at ? new Date(selectedStats.last_view_at).toLocaleString('es-MX') : 'Sin registros todavía'}
+                </span>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <span>ID de la entrada:</span>
+                <span style={{ color: '#fff', fontWeight: 600 }}>#{selectedStats.post_id}</span>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setSelectedStats(null)}
+              style={{
+                width: '100%',
+                background: '#6366f1',
+                color: '#fff',
+                border: 'none',
+                borderRadius: '0.5rem',
+                padding: '0.65rem',
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
+            >
+              Cerrar
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
