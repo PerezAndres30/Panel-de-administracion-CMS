@@ -238,19 +238,23 @@ export const LandingManager: React.FC = () => {
 
   return (
     <div>
-      {/* Status banner */}
+      {/* Status banner (sticky al hacer scroll) */}
       <div style={{
-        background: '#ffffff',
+        position: 'sticky',
+        top: '1rem',
+        zIndex: 30,
+        background: 'rgba(255, 255, 255, 0.95)',
+        backdropFilter: 'blur(8px)',
         border: '1px solid #f0dcc8',
         borderRadius: '1.25rem',
-        padding: '1.5rem',
+        padding: '1.25rem 1.5rem',
         marginBottom: '2rem',
         display: 'flex',
         justifyContent: 'space-between',
         alignItems: 'center',
         flexWrap: 'wrap',
         gap: '1.25rem',
-        boxShadow: '0 4px 20px rgba(42, 36, 55, 0.04)',
+        boxShadow: '0 8px 24px rgba(42, 36, 55, 0.08)',
       }}>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.25rem' }}>
@@ -316,7 +320,7 @@ export const LandingManager: React.FC = () => {
           }}
         >
           <Send size={18} />
-          {publishing ? 'Publicando Landing...' : 'Publicar Landing a GitHub Pages'}
+          {publishing ? 'Publicando...' : 'Publicar'}
         </button>
       </div>
 
