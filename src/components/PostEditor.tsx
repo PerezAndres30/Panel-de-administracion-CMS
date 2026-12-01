@@ -653,12 +653,13 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
             flexDirection: 'column',
             padding: '1.75rem',
             overflowY: 'auto',
-            borderRight: '1px solid #1e293b',
+            borderRight: '1px solid #f0dcc8',
+            background: '#fff7ed',
           }}
         >
           {/* Título */}
           <div style={{ marginBottom: '1.25rem' }}>
-            <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: '#94a3b8', marginBottom: '0.4rem' }}>
+            <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, color: '#5e566e', marginBottom: '0.4rem' }}>
               Título de la entrada *
             </label>
             <input
@@ -670,14 +671,15 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
               style={{
                 width: '100%',
                 padding: '0.85rem 1rem',
-                borderRadius: '0.5rem',
-                background: '#0d121f',
-                border: '1px solid #334155',
-                color: '#fff',
+                borderRadius: '0.75rem',
+                background: '#ffffff',
+                border: '1px solid #f0dcc8',
+                color: '#2a2437',
                 fontSize: '1.25rem',
                 fontWeight: 700,
                 outline: 'none',
                 boxSizing: 'border-box',
+                boxShadow: '0 2px 8px rgba(42, 36, 55, 0.04)',
               }}
             />
           </div>
@@ -685,7 +687,7 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
           {/* Slug & Extracto */}
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.25rem', marginBottom: '1.25rem' }}>
             <div>
-              <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: '#94a3b8', marginBottom: '0.4rem' }}>
+              <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, color: '#5e566e', marginBottom: '0.4rem' }}>
                 Slug (identificador URL)
               </label>
               <input
@@ -696,27 +698,27 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
                 style={{
                   width: '100%',
                   padding: '0.65rem 0.85rem',
-                  borderRadius: '0.5rem',
-                  background: '#0d121f',
-                  border: '1px solid #334155',
-                  color: '#cbd5e1',
+                  borderRadius: '0.75rem',
+                  background: '#ffffff',
+                  border: '1px solid #f0dcc8',
+                  color: '#2a2437',
                   fontFamily: 'monospace',
                   fontSize: '0.9rem',
                   outline: 'none',
                   boxSizing: 'border-box',
                 }}
               />
-              <span style={{ fontSize: '0.75rem', color: '#64748b', marginTop: '0.25rem', display: 'block' }}>
+              <span style={{ fontSize: '0.75rem', color: '#8a8296', marginTop: '0.25rem', display: 'block' }}>
                 Solo minúsculas, números y guiones.
               </span>
             </div>
 
             <div>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.4rem' }}>
-                <label style={{ fontSize: '0.85rem', fontWeight: 600, color: '#94a3b8' }}>
+                <label style={{ fontSize: '0.85rem', fontWeight: 700, color: '#5e566e' }}>
                   Extracto / Resumen corto
                 </label>
-                <span style={{ fontSize: '0.75rem', color: excerpt.length > 500 ? '#f87171' : '#64748b' }}>
+                <span style={{ fontSize: '0.75rem', color: excerpt.length > 500 ? '#ef4444' : '#8a8296' }}>
                   {excerpt.length}/500
                 </span>
               </div>
@@ -729,10 +731,10 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
                 style={{
                   width: '100%',
                   padding: '0.65rem 0.85rem',
-                  borderRadius: '0.5rem',
-                  background: '#0d121f',
-                  border: '1px solid #334155',
-                  color: '#cbd5e1',
+                  borderRadius: '0.75rem',
+                  background: '#ffffff',
+                  border: '1px solid #f0dcc8',
+                  color: '#2a2437',
                   fontSize: '0.875rem',
                   outline: 'none',
                   resize: 'none',
@@ -748,11 +750,12 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
               flex: 1,
               display: 'flex',
               flexDirection: 'column',
-              background: '#0d121f',
-              border: '1px solid #334155',
-              borderRadius: '0.75rem',
+              background: '#ffffff',
+              border: '1px solid #f0dcc8',
+              borderRadius: '1rem',
               overflow: 'hidden',
               minHeight: '450px',
+              boxShadow: '0 8px 24px rgba(42, 36, 55, 0.06)',
             }}
           >
             {/* Toolbar matching Figma Screen 04 */}
@@ -761,9 +764,9 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
                 display: 'flex',
                 alignItems: 'center',
                 gap: '0.4rem',
-                padding: '0.5rem 0.75rem',
-                borderBottom: '1px solid #1e293b',
-                background: '#111827',
+                padding: '0.55rem 0.85rem',
+                borderBottom: '1px solid #f0dcc8',
+                background: '#fdebd8',
                 flexWrap: 'wrap',
               }}
             >
@@ -816,14 +819,14 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
                 <List size={16} />
               </button>
 
-              <div style={{ width: '1px', height: '18px', background: '#334155', margin: '0 0.35rem' }} />
+              <div style={{ width: '1px', height: '18px', background: '#e2c8af', margin: '0 0.35rem' }} />
 
               {/* Insert / Upload Image */}
               <button
                 type="button"
                 onClick={() => setImageModalOpen(true)}
                 title="Insertar o Subir Imagen"
-                style={{ ...toolBtnStyle, color: '#38bdf8' }}
+                style={{ ...toolBtnStyle, color: '#0f6b60', background: '#dcf3ee', padding: '0.35rem 0.65rem', fontWeight: 600 }}
               >
                 <ImageIcon size={16} />
                 <span style={{ fontSize: '0.8rem', fontWeight: 600 }}>Imagen</span>
@@ -837,7 +840,7 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
                 style={{ display: 'none' }}
               />
 
-              <div style={{ width: '1px', height: '18px', background: '#334155', margin: '0 0.35rem' }} />
+              <div style={{ width: '1px', height: '18px', background: '#e2c8af', margin: '0 0.35rem' }} />
 
               {/* Templates Dropdown (Custom shapes & layouts) */}
               <div ref={templateMenuRef} style={{ position: 'relative' }}>
@@ -847,11 +850,11 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
                   title="Insertar plantilla con forma o diseño especial"
                   style={{
                     ...toolBtnStyle,
-                    color: templateMenuOpen ? '#2a2437' : '#ff7a59',
-                    background: templateMenuOpen ? '#ff7a59' : 'rgba(255, 122, 89, 0.12)',
-                    border: '1px solid rgba(255, 122, 89, 0.35)',
-                    padding: '0.35rem 0.65rem',
-                    fontWeight: 600,
+                    color: templateMenuOpen ? '#fff7ed' : '#b8400f',
+                    background: templateMenuOpen ? '#ff7a59' : '#ffffff',
+                    border: '1px solid #f4c6a8',
+                    padding: '0.35rem 0.7rem',
+                    fontWeight: 700,
                   }}
                 >
                   <LayoutTemplate size={16} />
@@ -949,7 +952,7 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
                 )}
               </div>
 
-              <div style={{ marginLeft: 'auto', fontSize: '0.75rem', color: '#64748b' }}>
+              <div style={{ marginLeft: 'auto', fontSize: '0.75rem', color: '#8a8296', fontWeight: 600 }}>
                 Markdown · Vista previa en vivo
               </div>
             </div>
@@ -969,9 +972,9 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
                       flex: 1,
                       width: '100%',
                       padding: '1.25rem',
-                      background: '#090d16',
+                      background: '#2a2437',
                       border: 'none',
-                      color: '#f8fafc',
+                      color: '#fff7ed',
                       fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
                       fontSize: '0.925rem',
                       lineHeight: '1.7',
@@ -985,7 +988,7 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
 
               {/* Divider in Split Mode */}
               {viewMode === 'split' && (
-                <div style={{ width: '1px', background: '#1e293b' }} />
+                <div style={{ width: '1px', background: '#f0dcc8' }} />
               )}
 
               {/* Right Pane: Live HTML Preview */}
@@ -994,9 +997,9 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
                   style={{
                     flex: 1,
                     padding: '1.25rem 1.75rem',
-                    background: '#0b101c',
+                    background: '#fffdf9',
                     overflowY: 'auto',
-                    borderLeft: viewMode === 'preview' ? 'none' : '1px solid #1e293b',
+                    borderLeft: viewMode === 'preview' ? 'none' : '1px solid #f0dcc8',
                   }}
                 >
                   <div
@@ -1013,26 +1016,27 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
         <aside
           style={{
             width: '340px',
-            background: '#0d121f',
+            background: '#fdf2e6',
             padding: '1.5rem',
             overflowY: 'auto',
             display: 'flex',
             flexDirection: 'column',
-            gap: '1.5rem',
+            gap: '1.25rem',
             flexShrink: 0,
           }}
         >
           {/* Tarjeta Portada */}
           <div
             style={{
-              background: '#111827',
-              border: '1px solid #1e293b',
-              borderRadius: '0.75rem',
+              background: '#ffffff',
+              border: '1px solid #f0dcc8',
+              borderRadius: '1rem',
               padding: '1.25rem',
+              boxShadow: '0 4px 14px rgba(42, 36, 55, 0.04)',
             }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.85rem' }}>
-              <h4 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 700, color: '#fff' }}>
+              <h4 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 700, color: '#2a2437' }}>
                 Imagen de Portada
               </h4>
               {coverUrl && (
@@ -1042,8 +1046,9 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
                   style={{
                     background: 'none',
                     border: 'none',
-                    color: '#f87171',
+                    color: '#ef4444',
                     fontSize: '0.75rem',
+                    fontWeight: 600,
                     cursor: 'pointer',
                   }}
                 >
@@ -1057,9 +1062,9 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
               style={{
                 width: '100%',
                 height: '145px',
-                borderRadius: '0.5rem',
-                background: '#090d16',
-                border: '1px dashed #334155',
+                borderRadius: '0.75rem',
+                background: '#fff7ed',
+                border: '1px dashed #e2c8af',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -1075,8 +1080,8 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
                   style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                 />
               ) : (
-                <div style={{ textAlign: 'center', color: '#64748b' }}>
-                  <ImageIcon size={32} style={{ margin: '0 auto 0.4rem', opacity: 0.5 }} />
+                <div style={{ textAlign: 'center', color: '#8a8296' }}>
+                  <ImageIcon size={32} style={{ margin: '0 auto 0.4rem', opacity: 0.6 }} />
                   <div style={{ fontSize: '0.75rem' }}>Portada 16:9</div>
                 </div>
               )}
@@ -1102,12 +1107,12 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
                 justifyContent: 'center',
                 gap: '0.5rem',
                 padding: '0.6rem',
-                borderRadius: '0.5rem',
-                background: '#1e293b',
-                color: '#38bdf8',
-                border: '1px solid #334155',
+                borderRadius: '0.65rem',
+                background: '#fdebd8',
+                color: '#b8400f',
+                border: '1px solid #f4c6a8',
                 fontSize: '0.85rem',
-                fontWeight: 600,
+                fontWeight: 700,
                 cursor: uploadingImage ? 'not-allowed' : 'pointer',
                 marginBottom: '0.65rem',
               }}
@@ -1126,10 +1131,10 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
                 style={{
                   width: '100%',
                   padding: '0.55rem 0.75rem',
-                  borderRadius: '0.4rem',
-                  background: '#090d16',
-                  border: '1px solid #334155',
-                  color: '#cbd5e1',
+                  borderRadius: '0.55rem',
+                  background: '#fff7ed',
+                  border: '1px solid #f0dcc8',
+                  color: '#2a2437',
                   fontSize: '0.8rem',
                   outline: 'none',
                   boxSizing: 'border-box',
@@ -1141,14 +1146,15 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
           {/* Tarjeta Categorías */}
           <div
             style={{
-              background: '#111827',
-              border: '1px solid #1e293b',
-              borderRadius: '0.75rem',
+              background: '#ffffff',
+              border: '1px solid #f0dcc8',
+              borderRadius: '1rem',
               padding: '1.25rem',
+              boxShadow: '0 4px 14px rgba(42, 36, 55, 0.04)',
             }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.85rem' }}>
-              <h4 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 700, color: '#fff' }}>
+              <h4 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 700, color: '#2a2437' }}>
                 Categorías
               </h4>
               <button
@@ -1157,8 +1163,9 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
                 style={{
                   background: 'none',
                   border: 'none',
-                  color: '#818cf8',
-                  fontSize: '0.75rem',
+                  color: '#ff7a59',
+                  fontSize: '0.78rem',
+                  fontWeight: 700,
                   cursor: 'pointer',
                   display: 'flex',
                   alignItems: 'center',
@@ -1179,11 +1186,12 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
                   style={{
                     flex: 1,
                     padding: '0.4rem 0.6rem',
-                    borderRadius: '0.35rem',
-                    background: '#090d16',
-                    border: '1px solid #334155',
-                    color: '#fff',
+                    borderRadius: '0.45rem',
+                    background: '#fff7ed',
+                    border: '1px solid #f0dcc8',
+                    color: '#2a2437',
                     fontSize: '0.8rem',
+                    outline: 'none',
                   }}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') {
@@ -1196,11 +1204,12 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
                   type="button"
                   onClick={handleCreateCategory}
                   style={{
-                    background: '#6366f1',
-                    color: '#fff',
+                    background: '#ff7a59',
+                    color: '#2a2437',
+                    fontWeight: 700,
                     border: 'none',
-                    borderRadius: '0.35rem',
-                    padding: '0.4rem 0.6rem',
+                    borderRadius: '0.45rem',
+                    padding: '0.4rem 0.7rem',
                     fontSize: '0.8rem',
                     cursor: 'pointer',
                   }}
@@ -1212,7 +1221,7 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', maxHeight: '180px', overflowY: 'auto' }}>
               {allCategories.length === 0 ? (
-                <div style={{ fontSize: '0.8rem', color: '#64748b' }}>No hay categorías aún. Crea una.</div>
+                <div style={{ fontSize: '0.8rem', color: '#8a8296' }}>No hay categorías aún. Crea una.</div>
               ) : (
                 allCategories.map((c) => {
                   const isChecked = selectedCatIds.includes(c.id);
@@ -1224,7 +1233,8 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
                         alignItems: 'center',
                         gap: '0.5rem',
                         fontSize: '0.85rem',
-                        color: isChecked ? '#fff' : '#94a3b8',
+                        fontWeight: isChecked ? 700 : 500,
+                        color: isChecked ? '#2a2437' : '#5e566e',
                         cursor: 'pointer',
                       }}
                     >
@@ -1238,7 +1248,7 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
                             setSelectedCatIds([...selectedCatIds, c.id]);
                           }
                         }}
-                        style={{ accentColor: '#6366f1', width: '16px', height: '16px', cursor: 'pointer' }}
+                        style={{ accentColor: '#ff7a59', width: '16px', height: '16px', cursor: 'pointer' }}
                       />
                       <span>{c.name}</span>
                     </label>
@@ -1251,13 +1261,14 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
           {/* Tarjeta Etiquetas (Tags) */}
           <div
             style={{
-              background: '#111827',
-              border: '1px solid #1e293b',
-              borderRadius: '0.75rem',
+              background: '#ffffff',
+              border: '1px solid #f0dcc8',
+              borderRadius: '1rem',
               padding: '1.25rem',
+              boxShadow: '0 4px 14px rgba(42, 36, 55, 0.04)',
             }}
           >
-            <h4 style={{ margin: '0 0 0.85rem', fontSize: '0.95rem', fontWeight: 700, color: '#fff' }}>
+            <h4 style={{ margin: '0 0 0.85rem', fontSize: '0.95rem', fontWeight: 700, color: '#2a2437' }}>
               Etiquetas
             </h4>
 
@@ -1270,12 +1281,13 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: '0.3rem',
-                    background: '#1e293b',
-                    color: '#38bdf8',
-                    padding: '0.2rem 0.55rem',
+                    background: '#fdebd8',
+                    color: '#b8400f',
+                    padding: '0.2rem 0.6rem',
                     borderRadius: '9999px',
                     fontSize: '0.75rem',
-                    border: '1px solid rgba(56, 189, 248, 0.2)',
+                    fontWeight: 600,
+                    border: '1px solid #f4c6a8',
                   }}
                 >
                   #{tag}
@@ -1303,10 +1315,10 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
                 style={{
                   flex: 1,
                   padding: '0.5rem 0.75rem',
-                  borderRadius: '0.4rem',
-                  background: '#090d16',
-                  border: '1px solid #334155',
-                  color: '#cbd5e1',
+                  borderRadius: '0.55rem',
+                  background: '#fff7ed',
+                  border: '1px solid #f0dcc8',
+                  color: '#2a2437',
                   fontSize: '0.8rem',
                   outline: 'none',
                 }}
@@ -1315,12 +1327,13 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
                 type="button"
                 onClick={handleAddTag}
                 style={{
-                  background: '#1e293b',
-                  color: '#fff',
-                  border: '1px solid #334155',
-                  borderRadius: '0.4rem',
-                  padding: '0.5rem 0.75rem',
-                  fontSize: '0.8rem',
+                  background: '#2a2437',
+                  color: '#fff7ed',
+                  border: 'none',
+                  borderRadius: '0.55rem',
+                  padding: '0.5rem 0.8rem',
+                  fontSize: '0.85rem',
+                  fontWeight: 700,
                   cursor: 'pointer',
                 }}
               >
@@ -1337,7 +1350,7 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
           style={{
             position: 'fixed',
             inset: 0,
-            background: 'rgba(0, 0, 0, 0.75)',
+            background: 'rgba(42, 36, 55, 0.55)',
             backdropFilter: 'blur(4px)',
             display: 'flex',
             alignItems: 'center',
@@ -1348,22 +1361,22 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
         >
           <div
             style={{
-              background: '#0d1322',
-              border: '1px solid #334155',
-              borderRadius: '0.85rem',
+              background: '#ffffff',
+              border: '1px solid #f0dcc8',
+              borderRadius: '1rem',
               width: '100%',
               maxWidth: '480px',
               padding: '1.5rem',
-              boxShadow: '0 25px 50px rgba(0,0,0,0.5)',
+              boxShadow: '0 25px 50px rgba(42, 36, 55, 0.25)',
             }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
-              <h3 style={{ margin: 0, color: '#fff', fontSize: '1.15rem', fontWeight: 700 }}>
+              <h3 style={{ margin: 0, color: '#2a2437', fontSize: '1.15rem', fontWeight: 700 }}>
                 Insertar imagen en el texto
               </h3>
               <button
                 onClick={() => setImageModalOpen(false)}
-                style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer' }}
+                style={{ background: 'none', border: 'none', color: '#8a8296', cursor: 'pointer' }}
               >
                 <X size={18} />
               </button>
@@ -1377,12 +1390,12 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
                 style={{
                   width: '100%',
                   padding: '0.75rem',
-                  borderRadius: '0.5rem',
-                  background: '#1e293b',
-                  border: '1px dashed #475569',
-                  color: '#38bdf8',
+                  borderRadius: '0.65rem',
+                  background: '#fdebd8',
+                  border: '1px dashed #ff7a59',
+                  color: '#b8400f',
                   fontSize: '0.9rem',
-                  fontWeight: 600,
+                  fontWeight: 700,
                   cursor: 'pointer',
                   display: 'flex',
                   alignItems: 'center',
@@ -1395,12 +1408,12 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
                 {uploadingImage ? 'Subiendo imagen...' : 'Subir archivo desde mi PC'}
               </button>
 
-              <div style={{ textAlign: 'center', color: '#64748b', fontSize: '0.8rem', marginBottom: '1rem' }}>
+              <div style={{ textAlign: 'center', color: '#8a8296', fontSize: '0.8rem', marginBottom: '1rem' }}>
                 — o introduce una URL directa —
               </div>
 
               <div style={{ marginBottom: '0.75rem' }}>
-                <label style={{ display: 'block', fontSize: '0.8rem', color: '#94a3b8', marginBottom: '0.3rem' }}>
+                <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: '#5e566e', marginBottom: '0.3rem' }}>
                   URL de la imagen
                 </label>
                 <input
@@ -1411,18 +1424,19 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
                   style={{
                     width: '100%',
                     padding: '0.65rem',
-                    borderRadius: '0.4rem',
-                    background: '#090d16',
-                    border: '1px solid #334155',
-                    color: '#fff',
+                    borderRadius: '0.55rem',
+                    background: '#fff7ed',
+                    border: '1px solid #f0dcc8',
+                    color: '#2a2437',
                     fontSize: '0.85rem',
                     boxSizing: 'border-box',
+                    outline: 'none',
                   }}
                 />
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '0.8rem', color: '#94a3b8', marginBottom: '0.3rem' }}>
+                <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: '#5e566e', marginBottom: '0.3rem' }}>
                   Texto alternativo (Alt text)
                 </label>
                 <input
@@ -1433,12 +1447,13 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
                   style={{
                     width: '100%',
                     padding: '0.65rem',
-                    borderRadius: '0.4rem',
-                    background: '#090d16',
-                    border: '1px solid #334155',
-                    color: '#fff',
+                    borderRadius: '0.55rem',
+                    background: '#fff7ed',
+                    border: '1px solid #f0dcc8',
+                    color: '#2a2437',
                     fontSize: '0.85rem',
                     boxSizing: 'border-box',
+                    outline: 'none',
                   }}
                 />
               </div>
@@ -1450,12 +1465,13 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
                 onClick={() => setImageModalOpen(false)}
                 style={{
                   padding: '0.55rem 1rem',
-                  borderRadius: '0.4rem',
-                  background: '#1e293b',
-                  color: '#cbd5e1',
+                  borderRadius: '0.55rem',
+                  background: '#fdebd8',
+                  color: '#5e566e',
                   border: 'none',
                   cursor: 'pointer',
                   fontSize: '0.85rem',
+                  fontWeight: 600,
                 }}
               >
                 Cancelar
@@ -1474,11 +1490,11 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
                 }}
                 style={{
                   padding: '0.55rem 1.25rem',
-                  borderRadius: '0.4rem',
-                  background: '#6366f1',
-                  color: '#fff',
+                  borderRadius: '0.55rem',
+                  background: '#ff7a59',
+                  color: '#2a2437',
                   border: 'none',
-                  fontWeight: 600,
+                  fontWeight: 700,
                   cursor: modalImageUrl.trim() ? 'pointer' : 'not-allowed',
                   opacity: modalImageUrl.trim() ? 1 : 0.5,
                   fontSize: '0.85rem',
@@ -1497,9 +1513,9 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
 const toolBtnStyle: React.CSSProperties = {
   background: 'transparent',
   border: 'none',
-  color: '#94a3b8',
+  color: '#5e566e',
   padding: '0.35rem 0.5rem',
-  borderRadius: '0.35rem',
+  borderRadius: '0.45rem',
   cursor: 'pointer',
   display: 'flex',
   alignItems: 'center',
