@@ -1,0 +1,386 @@
+/**
+ * Definiciones y utilidades para plantillas visuales con formas especiales.
+ * Permite crear y editar bloques complejos mediante un formulario intuitivo
+ * sin que el autor tenga que tocar HTML en el editor Markdown.
+ */
+
+export interface TemplateField {
+  key: string;
+  label: string;
+  type: 'text' | 'textarea' | 'url';
+  placeholder?: string;
+}
+
+export interface PostTemplateDef {
+  id: string;
+  name: string;
+  description: string;
+  badge: string;
+  selector: string;
+  fields: TemplateField[];
+  defaults: Record<string, string>;
+  render: (v: Record<string, string>) => string;
+  extract: (el: Element) => Record<string, string>;
+}
+
+const esc = (str: string) =>
+  (str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+
+const txt = (el: Element | null) => (el?.textContent || '').trim();
+const attr = (el: Element | null, name: string) => (el?.getAttribute(name) || '').trim();
+
+export const POST_TEMPLATES: PostTemplateDef[] = [
+  {
+    id: 'hero',
+    name: 'Hero / Portada destacada',
+    description: 'Banner oscuro redondeado con insignia, título grande y botón.',
+    badge: 'Portada',
+    selector: '.tpl-hero',
+    fields: [
+      { key: 'badge', label: 'Insignia superior', type: 'text', placeholder: 'Guía destacada' },
+      { key: 'title', label: 'Título principal', type: 'text', placeholder: 'Título impactante de la sección' },
+      { key: 'description', label: 'Descripción', type: 'textarea', placeholder: 'Resumen breve o propuesta de valor...' },
+      { key: 'ctaLabel', label: 'Texto del botón', type: 'text', placeholder: 'Explorar contenido →' },
+      { key: 'ctaUrl', label: 'Enlace del botón (URL)', type: 'url', placeholder: '#inicio o https://...' },
+    ],
+    defaults: {
+      badge: 'Guía destacada',
+      title: 'Título impactante de la sección',
+      description: 'Resumen breve o propuesta de valor para atrapar al lector desde el primer vistazo.',
+      ctaLabel: 'Explorar contenido →',
+      ctaUrl: '#inicio',
+    },
+    render: (v) => `<div class="tpl-hero">
+  <span class="tpl-hero-badge">${esc(v.badge)}</span>
+  <h2>${esc(v.title)}</h2>
+  <p>${esc(v.description)}</p>
+  <a class="tpl-hero-cta" href="${esc(v.ctaUrl || '#')}">${esc(v.ctaLabel)}</a>
+</div>`,
+    extract: (el) => ({
+      badge: txt(el.querySelector('.tpl-hero-badge')),
+      title: txt(el.querySelector('h2')),
+      description: txt(el.querySelector('p')),
+      ctaLabel: txt(el.querySelector('.tpl-hero-cta')),
+      ctaUrl: attr(el.querySelector('.tpl-hero-cta'), 'href'),
+    }),
+  },
+  {
+    id: 'two-col',
+    name: 'Dos columnas (Comparativa)',
+    description: 'Tarjetas lado a lado ideales para pros/contras o dos conceptos.',
+    badge: '2 Col',
+    selector: '.tpl-two-col',
+    fields: [
+      { key: 'leftTitle', label: 'Título columna izquierda', type: 'text' },
+      { key: 'leftText', label: 'Texto columna izquierda', type: 'textarea' },
+      { key: 'rightTitle', label: 'Título columna derecha (acentuada)', type: 'text' },
+      { key: 'rightText', label: 'Texto columna derecha', type: 'textarea' },
+    ],
+    defaults: {
+      leftTitle: 'Ventajas / Opción A',
+      leftText: 'Describe aquí el primer bloque, sus puntos fuertes o características clave.',
+      rightTitle: 'Consideraciones / Opción B',
+      rightText: 'Describe aquí el segundo bloque para contrastar o complementar la idea.',
+    },
+    render: (v) => `<div class="tpl-two-col">
+  <div class="tpl-col-card">
+    <h3>${esc(v.leftTitle)}</h3>
+    <p>${esc(v.leftText)}</p>
+  </div>
+  <div class="tpl-col-card tpl-col-card--accent">
+    <h3>${esc(v.rightTitle)}</h3>
+    <p>${esc(v.rightText)}</p>
+  </div>
+</div>`,
+    extract: (el) => {
+      const cards = el.querySelectorAll('.tpl-col-card');
+      return {
+        leftTitle: txt(cards[0]?.querySelector('h3') || null),
+        leftText: txt(cards[0]?.querySelector('p') || null),
+        rightTitle: txt(cards[1]?.querySelector('h3') || null),
+        rightText: txt(cards[1]?.querySelector('p') || null),
+      };
+    },
+  },
+  {
+    id: 'stats',
+    name: 'Tarjetas de métricas (KPIs)',
+    description: '3 tarjetas con cifras grandes para destacar resultados o datos.',
+    badge: 'KPIs',
+    selector: '.tpl-stats',
+    fields: [
+      { key: 'v1', label: 'Cifra 1', type: 'text', placeholder: '+140%' },
+      { key: 'l1', label: 'Etiqueta 1', type: 'text', placeholder: 'Rendimiento' },
+      { key: 'v2', label: 'Cifra 2', type: 'text', placeholder: '3.2x' },
+      { key: 'l2', label: 'Etiqueta 2', type: 'text', placeholder: 'Velocidad de carga' },
+      { key: 'v3', label: 'Cifra 3', type: 'text', placeholder: '99.9%' },
+      { key: 'l3', label: 'Etiqueta 3', type: 'text', placeholder: 'Disponibilidad' },
+    ],
+    defaults: {
+      v1: '+140%',
+      l1: 'Rendimiento',
+      v2: '3.2x',
+      l2: 'Velocidad de carga',
+      v3: '99.9%',
+      l3: 'Disponibilidad',
+    },
+    render: (v) => `<div class="tpl-stats">
+  <div class="tpl-stat-card">
+    <span class="tpl-stat-value">${esc(v.v1)}</span>
+    <span class="tpl-stat-label">${esc(v.l1)}</span>
+  </div>
+  <div class="tpl-stat-card">
+    <span class="tpl-stat-value">${esc(v.v2)}</span>
+    <span class="tpl-stat-label">${esc(v.l2)}</span>
+  </div>
+  <div class="tpl-stat-card">
+    <span class="tpl-stat-value">${esc(v.v3)}</span>
+    <span class="tpl-stat-label">${esc(v.l3)}</span>
+  </div>
+</div>`,
+    extract: (el) => {
+      const cards = el.querySelectorAll('.tpl-stat-card');
+      return {
+        v1: txt(cards[0]?.querySelector('.tpl-stat-value') || null),
+        l1: txt(cards[0]?.querySelector('.tpl-stat-label') || null),
+        v2: txt(cards[1]?.querySelector('.tpl-stat-value') || null),
+        l2: txt(cards[1]?.querySelector('.tpl-stat-label') || null),
+        v3: txt(cards[2]?.querySelector('.tpl-stat-value') || null),
+        l3: txt(cards[2]?.querySelector('.tpl-stat-label') || null),
+      };
+    },
+  },
+  {
+    id: 'callout',
+    name: 'Aviso / Callout destacado',
+    description: 'Caja redondeada con borde lateral e icono para notas o tips.',
+    badge: 'Aviso',
+    selector: '.tpl-callout',
+    fields: [
+      { key: 'title', label: 'Título del aviso', type: 'text', placeholder: '💡 Consejo clave' },
+      { key: 'body', label: 'Mensaje', type: 'textarea', placeholder: 'Escribe aquí una recomendación importante...' },
+    ],
+    defaults: {
+      title: '💡 Consejo clave',
+      body: 'Escribe aquí una recomendación importante, advertencia o dato que no deba pasar desapercibido.',
+    },
+    render: (v) => `<div class="tpl-callout">
+  <div class="tpl-callout-title">${esc(v.title)}</div>
+  <p>${esc(v.body)}</p>
+</div>`,
+    extract: (el) => ({
+      title: txt(el.querySelector('.tpl-callout-title')),
+      body: txt(el.querySelector('p')),
+    }),
+  },
+  {
+    id: 'timeline',
+    name: 'Pasos / Línea de tiempo',
+    description: 'Secuencia vertical numerada para tutoriales o procesos.',
+    badge: 'Pasos',
+    selector: '.tpl-timeline',
+    fields: [
+      { key: 's1Title', label: 'Paso 1 · Título', type: 'text' },
+      { key: 's1Text', label: 'Paso 1 · Descripción', type: 'textarea' },
+      { key: 's2Title', label: 'Paso 2 · Título', type: 'text' },
+      { key: 's2Text', label: 'Paso 2 · Descripción', type: 'textarea' },
+      { key: 's3Title', label: 'Paso 3 · Título', type: 'text' },
+      { key: 's3Text', label: 'Paso 3 · Descripción', type: 'textarea' },
+    ],
+    defaults: {
+      s1Title: 'Primer paso del proceso',
+      s1Text: 'Explica qué debe hacer el lector en esta etapa inicial.',
+      s2Title: 'Segundo paso',
+      s2Text: 'Detalla la configuración o acción intermedia necesaria.',
+      s3Title: 'Resultado final',
+      s3Text: 'Cierra con la verificación o beneficio obtenido al completar los pasos.',
+    },
+    render: (v) => `<div class="tpl-timeline">
+  <div class="tpl-step">
+    <span class="tpl-step-num">1</span>
+    <div class="tpl-step-body">
+      <h4>${esc(v.s1Title)}</h4>
+      <p>${esc(v.s1Text)}</p>
+    </div>
+  </div>
+  <div class="tpl-step">
+    <span class="tpl-step-num">2</span>
+    <div class="tpl-step-body">
+      <h4>${esc(v.s2Title)}</h4>
+      <p>${esc(v.s2Text)}</p>
+    </div>
+  </div>
+  <div class="tpl-step">
+    <span class="tpl-step-num">3</span>
+    <div class="tpl-step-body">
+      <h4>${esc(v.s3Title)}</h4>
+      <p>${esc(v.s3Text)}</p>
+    </div>
+  </div>
+</div>`,
+    extract: (el) => {
+      const steps = el.querySelectorAll('.tpl-step');
+      return {
+        s1Title: txt(steps[0]?.querySelector('h4') || null),
+        s1Text: txt(steps[0]?.querySelector('p') || null),
+        s2Title: txt(steps[1]?.querySelector('h4') || null),
+        s2Text: txt(steps[1]?.querySelector('p') || null),
+        s3Title: txt(steps[2]?.querySelector('h4') || null),
+        s3Text: txt(steps[2]?.querySelector('p') || null),
+      };
+    },
+  },
+  {
+    id: 'quote',
+    name: 'Cita editorial (Pull Quote)',
+    description: 'Tarjeta estilizada con comillas grandes y autor.',
+    badge: 'Cita',
+    selector: '.tpl-quote-card',
+    fields: [
+      { key: 'quote', label: 'Texto de la cita', type: 'textarea' },
+      { key: 'author', label: 'Autor o fuente', type: 'text' },
+    ],
+    defaults: {
+      quote: 'Los buenos datos no solo responden preguntas: cambian la forma en que tomamos decisiones todos los días.',
+      author: '— Equipo AnData',
+    },
+    render: (v) => `<div class="tpl-quote-card">
+  <span class="tpl-quote-mark">“</span>
+  <p class="tpl-quote-text">${esc(v.quote)}</p>
+  <div class="tpl-quote-author">${esc(v.author)}</div>
+</div>`,
+    extract: (el) => ({
+      quote: txt(el.querySelector('.tpl-quote-text')),
+      author: txt(el.querySelector('.tpl-quote-author')),
+    }),
+  },
+  {
+    id: 'media-split',
+    name: 'Imagen + Texto (Split)',
+    description: 'Tarjeta dividida con imagen a la izquierda y texto a la derecha.',
+    badge: 'Media',
+    selector: '.tpl-media-split',
+    fields: [
+      { key: 'imageUrl', label: 'URL de la imagen', type: 'url', placeholder: 'https://...' },
+      { key: 'imageAlt', label: 'Descripción de la imagen', type: 'text' },
+      { key: 'tag', label: 'Etiqueta superior', type: 'text' },
+      { key: 'title', label: 'Título del bloque', type: 'text' },
+      { key: 'text', label: 'Descripción', type: 'textarea' },
+    ],
+    defaults: {
+      imageUrl: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&q=80',
+      imageAlt: 'Visualización de datos',
+      tag: 'Caso práctico',
+      title: 'Título del bloque visual',
+      text: 'Combina una captura o fotografía con una explicación clara y estructurada sin romper el flujo del artículo.',
+    },
+    render: (v) => `<div class="tpl-media-split">
+  <img src="${esc(v.imageUrl)}" alt="${esc(v.imageAlt)}" />
+  <div class="tpl-media-content">
+    <span class="tpl-media-tag">${esc(v.tag)}</span>
+    <h3>${esc(v.title)}</h3>
+    <p>${esc(v.text)}</p>
+  </div>
+</div>`,
+    extract: (el) => ({
+      imageUrl: attr(el.querySelector('img'), 'src'),
+      imageAlt: attr(el.querySelector('img'), 'alt'),
+      tag: txt(el.querySelector('.tpl-media-tag')),
+      title: txt(el.querySelector('h3')),
+      text: txt(el.querySelector('p')),
+    }),
+  },
+  {
+    id: 'cta',
+    name: 'Tarjeta CTA / Cierre',
+    description: 'Bloque de llamado a la acción con degradado cálido y botón.',
+    badge: 'CTA',
+    selector: '.tpl-cta-box',
+    fields: [
+      { key: 'title', label: 'Título del llamado a la acción', type: 'text' },
+      { key: 'description', label: 'Texto de apoyo', type: 'textarea' },
+      { key: 'btnLabel', label: 'Texto del botón', type: 'text' },
+      { key: 'btnUrl', label: 'Enlace del botón (URL)', type: 'url' },
+    ],
+    defaults: {
+      title: '¿Listo para llevar esto a producción?',
+      description: 'Descarga la guía completa o explora más recursos en nuestro portafolio.',
+      btnLabel: 'Ver más →',
+      btnUrl: 'https://ejemplo.com',
+    },
+    render: (v) => `<div class="tpl-cta-box">
+  <div class="tpl-cta-copy">
+    <h3>${esc(v.title)}</h3>
+    <p>${esc(v.description)}</p>
+  </div>
+  <a class="tpl-cta-btn" href="${esc(v.btnUrl || '#')}">${esc(v.btnLabel)}</a>
+</div>`,
+    extract: (el) => ({
+      title: txt(el.querySelector('h3')),
+      description: txt(el.querySelector('p')),
+      btnLabel: txt(el.querySelector('.tpl-cta-btn')),
+      btnUrl: attr(el.querySelector('.tpl-cta-btn'), 'href'),
+    }),
+  },
+];
+
+export const getTemplateById = (id: string) => POST_TEMPLATES.find((t) => t.id === id);
+
+/**
+ * Encuentra el bloque HTML en `markdown` correspondiente al n-ésimo elemento de una plantilla
+ * (por clase raíz, ej. `tpl-hero`) para poder editarlo o eliminarlo al hacer clic en el preview.
+ */
+export function replaceOrRemoveTemplateOccurrence(
+  markdown: string,
+  templateId: string,
+  occurrenceIndex: number,
+  replacementHtml: string | null
+): string {
+  const tpl = getTemplateById(templateId);
+  if (!tpl) return markdown;
+
+  const className = tpl.selector.replace(/^\./, '');
+  const regex = new RegExp(`<div\\s+class="${className}"[^>]*>`, 'g');
+  let match: RegExpExecArray | null;
+  let count = 0;
+
+  while ((match = regex.exec(markdown)) !== null) {
+    if (count === occurrenceIndex) {
+      const startIdx = match.index;
+      let depth = 0;
+      const tagRegex = /<\/?div\b[^>]*>/gi;
+      tagRegex.lastIndex = startIdx;
+      let tagMatch: RegExpExecArray | null;
+      let endIdx = -1;
+
+      while ((tagMatch = tagRegex.exec(markdown)) !== null) {
+        if (tagMatch[0].toLowerCase().startsWith('</div')) {
+          depth--;
+          if (depth === 0) {
+            endIdx = tagMatch.index + tagMatch[0].length;
+            break;
+          }
+        } else {
+          depth++;
+        }
+      }
+
+      if (endIdx === -1) return markdown;
+
+      if (replacementHtml === null) {
+        const before = markdown.slice(0, startIdx).replace(/\n+$/, '');
+        const after = markdown.slice(endIdx).replace(/^\n+/, '');
+        return before && after ? `${before}\n\n${after}` : `${before}${after}`;
+      }
+
+      return `${markdown.slice(0, startIdx)}${replacementHtml}${markdown.slice(endIdx)}`;
+    }
+    count++;
+  }
+
+  return markdown;
+}

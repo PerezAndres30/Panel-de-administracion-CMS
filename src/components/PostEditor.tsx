@@ -21,147 +21,11 @@ import {
   ChevronDown
 } from 'lucide-react';
 import { marked } from 'marked';
-
-/**
- * Catálogo de plantillas HTML/CSS con formas y layouts que no se pueden
- * generar con la barra Markdown estándar. Se renderizan tanto en la vista
- * previa del editor (.markdown-preview-body) como en el blog público (.prose).
- */
-interface PostTemplate {
-  id: string;
-  name: string;
-  description: string;
-  badge: string;
-  snippet: string;
-}
-
-const POST_TEMPLATES: PostTemplate[] = [
-  {
-    id: 'hero',
-    name: 'Hero / Portada destacada',
-    description: 'Banner oscuro redondeado con insignia, título grande y botón.',
-    badge: 'Portada',
-    snippet: `<div class="tpl-hero">
-  <span class="tpl-hero-badge">Guía destacada</span>
-  <h2>Título impactante de la sección</h2>
-  <p>Resumen breve o propuesta de valor para atrapar al lector desde el primer vistazo.</p>
-  <a class="tpl-hero-cta" href="#inicio">Explorar contenido →</a>
-</div>`,
-  },
-  {
-    id: 'two-col',
-    name: 'Dos columnas (Comparativa)',
-    description: 'Tarjetas lado a lado ideales para pros/contras o dos conceptos.',
-    badge: '2 Col',
-    snippet: `<div class="tpl-two-col">
-  <div class="tpl-col-card">
-    <h3>Ventajas / Opción A</h3>
-    <p>Describe aquí el primer bloque, sus puntos fuertes o características clave.</p>
-  </div>
-  <div class="tpl-col-card tpl-col-card--accent">
-    <h3>Consideraciones / Opción B</h3>
-    <p>Describe aquí el segundo bloque para contrastar o complementar la idea.</p>
-  </div>
-</div>`,
-  },
-  {
-    id: 'stats',
-    name: 'Tarjetas de métricas (KPIs)',
-    description: '3 tarjetas con cifras grandes para destacar resultados o datos.',
-    badge: 'KPIs',
-    snippet: `<div class="tpl-stats">
-  <div class="tpl-stat-card">
-    <span class="tpl-stat-value">+140%</span>
-    <span class="tpl-stat-label">Rendimiento</span>
-  </div>
-  <div class="tpl-stat-card">
-    <span class="tpl-stat-value">3.2x</span>
-    <span class="tpl-stat-label">Velocidad de carga</span>
-  </div>
-  <div class="tpl-stat-card">
-    <span class="tpl-stat-value">99.9%</span>
-    <span class="tpl-stat-label">Disponibilidad</span>
-  </div>
-</div>`,
-  },
-  {
-    id: 'callout',
-    name: 'Aviso / Callout destacado',
-    description: 'Caja redondeada con borde lateral e icono para notas o tips.',
-    badge: 'Aviso',
-    snippet: `<div class="tpl-callout">
-  <div class="tpl-callout-title">💡 Consejo clave</div>
-  <p>Escribe aquí una recomendación importante, advertencia o dato que no deba pasar desapercibido.</p>
-</div>`,
-  },
-  {
-    id: 'timeline',
-    name: 'Pasos / Línea de tiempo',
-    description: 'Secuencia vertical numerada para tutoriales o procesos.',
-    badge: 'Pasos',
-    snippet: `<div class="tpl-timeline">
-  <div class="tpl-step">
-    <span class="tpl-step-num">1</span>
-    <div class="tpl-step-body">
-      <h4>Primer paso del proceso</h4>
-      <p>Explica qué debe hacer el lector en esta etapa inicial.</p>
-    </div>
-  </div>
-  <div class="tpl-step">
-    <span class="tpl-step-num">2</span>
-    <div class="tpl-step-body">
-      <h4>Segundo paso</h4>
-      <p>Detalla la configuración o acción intermedia necesaria.</p>
-    </div>
-  </div>
-  <div class="tpl-step">
-    <span class="tpl-step-num">3</span>
-    <div class="tpl-step-body">
-      <h4>Resultado final</h4>
-      <p>Cierra con la verificación o beneficio obtenido al completar los pasos.</p>
-    </div>
-  </div>
-</div>`,
-  },
-  {
-    id: 'quote',
-    name: 'Cita editorial (Pull Quote)',
-    description: 'Tarjeta estilizada con comillas grandes y autor.',
-    badge: 'Cita',
-    snippet: `<div class="tpl-quote-card">
-  <span class="tpl-quote-mark">“</span>
-  <p class="tpl-quote-text">Los buenos datos no solo responden preguntas: cambian la forma en que tomamos decisiones todos los días.</p>
-  <div class="tpl-quote-author">— Equipo AnData</div>
-</div>`,
-  },
-  {
-    id: 'media-split',
-    name: 'Imagen + Texto (Split)',
-    description: 'Tarjeta dividida con imagen a la izquierda y texto a la derecha.',
-    badge: 'Media',
-    snippet: `<div class="tpl-media-split">
-  <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&q=80" alt="Visualización de datos" />
-  <div class="tpl-media-content">
-    <span class="tpl-media-tag">Caso práctico</span>
-    <h3>Título del bloque visual</h3>
-    <p>Combina una captura o fotografía con una explicación clara y estructurada sin romper el flujo del artículo.</p>
-  </div>
-</div>`,
-  },
-  {
-    id: 'cta',
-    name: 'Tarjeta CTA / Cierre',
-    description: 'Bloque de llamado a la acción con degradado cálido y botón.',
-    badge: 'CTA',
-    snippet: `<div class="tpl-cta-box">
-  <div class="tpl-cta-copy">
-    <h3>¿Listo para llevar esto a producción?</h3>
-    <p>Descarga la guía completa o explora más recursos en nuestro portafolio.</p>
-  </div>
-  <a class="tpl-cta-btn" href="https://ejemplo.com">Ver más →</a>
-</div>`,
-  },
-];
+import {
+  POST_TEMPLATES,
+  replaceOrRemoveTemplateOccurrence,
+  type PostTemplateDef,
+} from './postTemplates';
 
 interface Props {
   initialPost?: Partial<Post> | null;
@@ -201,6 +65,11 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
   const [modalImageUrl, setModalImageUrl] = useState('');
   const [modalImageAlt, setModalImageAlt] = useState('');
   const [templateMenuOpen, setTemplateMenuOpen] = useState(false);
+  const [editingTemplate, setEditingTemplate] = useState<{
+    template: PostTemplateDef;
+    values: Record<string, string>;
+    occurrenceIndex: number | null;
+  } | null>(null);
 
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -401,7 +270,7 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
         savedPostId = created.id;
       }
 
-      if (publishImmediate) {
+      if (publishImmediate && initialPost?.status !== 'published') {
         await api.publishPost(savedPostId);
       }
 
@@ -422,6 +291,54 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
       return '<p>Error al renderizar Markdown.</p>';
     }
   };
+
+  // Click on any template block inside the Live Preview to edit it visually
+  const handlePreviewClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    const target = e.target as HTMLElement;
+    const container = e.currentTarget;
+
+    for (const tpl of POST_TEMPLATES) {
+      const blockEl = target.closest(tpl.selector);
+      if (blockEl && container.contains(blockEl)) {
+        e.preventDefault();
+        const allMatching = Array.from(container.querySelectorAll(tpl.selector));
+        const occurrenceIndex = allMatching.indexOf(blockEl);
+        if (occurrenceIndex !== -1) {
+          setEditingTemplate({
+            template: tpl,
+            values: { ...tpl.defaults, ...tpl.extract(blockEl) },
+            occurrenceIndex,
+          });
+        }
+        return;
+      }
+    }
+  };
+
+  const handleSaveTemplateModal = () => {
+    if (!editingTemplate) return;
+    const html = editingTemplate.template.render(editingTemplate.values);
+    if (editingTemplate.occurrenceIndex === null) {
+      insertTemplate(html);
+    } else {
+      setBodyMd((prev) =>
+        replaceOrRemoveTemplateOccurrence(prev, editingTemplate.template.id, editingTemplate.occurrenceIndex!, html)
+      );
+    }
+    setEditingTemplate(null);
+  };
+
+  const handleDeleteTemplateBlock = () => {
+    if (!editingTemplate || editingTemplate.occurrenceIndex === null) return;
+    setBodyMd((prev) =>
+      replaceOrRemoveTemplateOccurrence(prev, editingTemplate.template.id, editingTemplate.occurrenceIndex!, null)
+    );
+    setEditingTemplate(null);
+  };
+
+  const firstCategoryName = allCategories.find((c) => selectedCatIds.includes(c.id))?.name;
+  const bodyWords = bodyMd.trim() ? bodyMd.trim().split(/\s+/).length : 0;
+  const readTimeMin = Math.max(1, Math.ceil(bodyWords / 200));
 
   return (
     <div
@@ -901,7 +818,14 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
                       <button
                         key={tpl.id}
                         type="button"
-                        onClick={() => insertTemplate(tpl.snippet)}
+                        onClick={() => {
+                          setTemplateMenuOpen(false);
+                          setEditingTemplate({
+                            template: tpl,
+                            values: { ...tpl.defaults },
+                            occurrenceIndex: null,
+                          });
+                        }}
                         style={{
                           width: '100%',
                           textAlign: 'left',
@@ -991,21 +915,164 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
                 <div style={{ width: '1px', background: '#f0dcc8' }} />
               )}
 
-              {/* Right Pane: Live HTML Preview */}
+              {/* Right Pane: Live HTML Preview (1:1 con site/src/pages/posts/[slug].astro) */}
               {(viewMode === 'split' || viewMode === 'preview') && (
                 <div
                   style={{
                     flex: 1,
-                    padding: '1.25rem 1.75rem',
-                    background: '#fffdf9',
+                    padding: '1.75rem 2rem',
+                    background: '#fff7ed',
                     overflowY: 'auto',
                     borderLeft: viewMode === 'preview' ? 'none' : '1px solid #f0dcc8',
                   }}
                 >
-                  <div
-                    className="markdown-preview-body"
-                    dangerouslySetInnerHTML={{ __html: getRenderedHtml() }}
-                  />
+                  <article style={{ maxWidth: '780px', margin: '0 auto' }}>
+                    {/* Category Badge */}
+                    {firstCategoryName && (
+                      <div style={{ marginBottom: '1.25rem' }}>
+                        <span
+                          style={{
+                            background: '#dcf3ee',
+                            border: '1px solid rgba(15, 107, 96, 0.2)',
+                            color: '#0f6b60',
+                            fontSize: '0.75rem',
+                            fontWeight: 700,
+                            textTransform: 'uppercase',
+                            letterSpacing: '0.08em',
+                            padding: '0.25rem 0.75rem',
+                            borderRadius: '9999px',
+                          }}
+                        >
+                          {firstCategoryName}
+                        </span>
+                      </div>
+                    )}
+
+                    {/* Article Header */}
+                    <header style={{ marginBottom: '2rem' }}>
+                      <h1
+                        style={{
+                          fontSize: 'clamp(1.85rem, 3.5vw, 2.65rem)',
+                          fontWeight: 700,
+                          letterSpacing: '-0.035em',
+                          color: '#2a2437',
+                          lineHeight: 1.15,
+                          margin: '0 0 0.9rem',
+                        }}
+                      >
+                        {title.trim() || 'Título de tu entrada'}
+                      </h1>
+
+                      {excerpt.trim() && (
+                        <p
+                          style={{
+                            fontSize: '1.15rem',
+                            color: '#5e566e',
+                            lineHeight: 1.6,
+                            margin: '0 0 1.25rem',
+                          }}
+                        >
+                          {excerpt}
+                        </p>
+                      )}
+
+                      <div
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          flexWrap: 'wrap',
+                          gap: '0.75rem',
+                          padding: '0.85rem 0',
+                          borderTop: '1px solid #f0dcc8',
+                          borderBottom: '1px solid #f0dcc8',
+                        }}
+                      >
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                          <img
+                            src="/img/yo.jpg"
+                            alt="Andrés Pérez"
+                            style={{
+                              width: '40px',
+                              height: '40px',
+                              borderRadius: '50%',
+                              objectFit: 'cover',
+                              border: '2px solid #ff7a59',
+                            }}
+                          />
+                          <div>
+                            <div style={{ fontWeight: 700, color: '#2a2437', fontSize: '0.9rem' }}>Andrés Pérez</div>
+                            <div style={{ fontSize: '0.8rem', color: '#5e566e' }}>
+                              Vista previa · ⏱️ {readTimeMin} min de lectura
+                            </div>
+                          </div>
+                        </div>
+                        <span style={{ fontSize: '0.75rem', color: '#8a8296', fontWeight: 600 }}>
+                          Haz clic en cualquier plantilla para editarla
+                        </span>
+                      </div>
+                    </header>
+
+                    {/* Cover Image */}
+                    {coverUrl.trim() && (
+                      <div
+                        style={{
+                          marginBottom: '2.25rem',
+                          borderRadius: '1rem',
+                          overflow: 'hidden',
+                          border: '1px solid #f0dcc8',
+                          background: '#ffffff',
+                          boxShadow: '0 12px 28px -10px rgba(42, 36, 55, 0.08)',
+                        }}
+                      >
+                        <img
+                          src={coverUrl}
+                          alt={title || 'Portada'}
+                          style={{ width: '100%', height: 'auto', maxHeight: '420px', objectFit: 'cover', display: 'block' }}
+                        />
+                      </div>
+                    )}
+
+                    {/* Prose Content */}
+                    <div
+                      className="markdown-preview-body interactive-preview-body"
+                      onClick={handlePreviewClick}
+                      dangerouslySetInnerHTML={{ __html: getRenderedHtml() }}
+                    />
+
+                    {/* Tags */}
+                    {selectedTagNames.length > 0 && (
+                      <div
+                        style={{
+                          marginTop: '2.5rem',
+                          paddingTop: '1.25rem',
+                          borderTop: '1px solid #f0dcc8',
+                          display: 'flex',
+                          gap: '0.5rem',
+                          flexWrap: 'wrap',
+                          alignItems: 'center',
+                        }}
+                      >
+                        <span style={{ fontSize: '0.85rem', color: '#5e566e', fontWeight: 600 }}>Temas:</span>
+                        {selectedTagNames.map((t) => (
+                          <span
+                            key={t}
+                            style={{
+                              background: '#dcf3ee',
+                              color: '#0f6b60',
+                              fontSize: '0.8rem',
+                              fontWeight: 600,
+                              padding: '0.25rem 0.75rem',
+                              borderRadius: '9999px',
+                              border: '1px solid rgba(15, 107, 96, 0.15)',
+                            }}
+                          >
+                            #{t}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </article>
                 </div>
               )}
             </div>
@@ -1502,6 +1569,197 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
               >
                 Insertar en texto
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Visual Template Editor Modal (Insert or Edit block without touching HTML) */}
+      {editingTemplate && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(42, 36, 55, 0.55)',
+            backdropFilter: 'blur(4px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 1150,
+            padding: '1.5rem',
+          }}
+        >
+          <div
+            style={{
+              background: '#ffffff',
+              border: '1px solid #f0dcc8',
+              borderRadius: '1.15rem',
+              width: '100%',
+              maxWidth: '540px',
+              maxHeight: '88vh',
+              display: 'flex',
+              flexDirection: 'column',
+              boxShadow: '0 25px 50px rgba(42, 36, 55, 0.25)',
+              overflow: 'hidden',
+            }}
+          >
+            <div
+              style={{
+                padding: '1.15rem 1.5rem',
+                background: '#2a2437',
+                color: '#ffffff',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+              }}
+            >
+              <div>
+                <div style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#ff9c82' }}>
+                  {editingTemplate.occurrenceIndex === null ? 'Insertar bloque visual' : 'Editar bloque visual'}
+                </div>
+                <h3 style={{ margin: '0.15rem 0 0', fontSize: '1.1rem', fontWeight: 700 }}>
+                  {editingTemplate.template.name}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEditingTemplate(null)}
+                style={{ background: 'none', border: 'none', color: '#c4bccc', cursor: 'pointer' }}
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            <div style={{ padding: '1.35rem 1.5rem', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+              {editingTemplate.template.fields.map((field) => (
+                <div key={field.key}>
+                  <label
+                    style={{
+                      display: 'block',
+                      fontSize: '0.82rem',
+                      fontWeight: 700,
+                      color: '#2a2437',
+                      marginBottom: '0.35rem',
+                    }}
+                  >
+                    {field.label}
+                  </label>
+                  {field.type === 'textarea' ? (
+                    <textarea
+                      rows={3}
+                      placeholder={field.placeholder}
+                      value={editingTemplate.values[field.key] ?? ''}
+                      onChange={(e) =>
+                        setEditingTemplate((prev) =>
+                          prev ? { ...prev, values: { ...prev.values, [field.key]: e.target.value } } : null
+                        )
+                      }
+                      style={{
+                        width: '100%',
+                        padding: '0.6rem 0.8rem',
+                        borderRadius: '0.6rem',
+                        background: '#fff7ed',
+                        border: '1px solid #f0dcc8',
+                        color: '#2a2437',
+                        fontSize: '0.9rem',
+                        fontFamily: 'inherit',
+                        outline: 'none',
+                        resize: 'vertical',
+                        boxSizing: 'border-box',
+                      }}
+                    />
+                  ) : (
+                    <input
+                      type="text"
+                      placeholder={field.placeholder}
+                      value={editingTemplate.values[field.key] ?? ''}
+                      onChange={(e) =>
+                        setEditingTemplate((prev) =>
+                          prev ? { ...prev, values: { ...prev.values, [field.key]: e.target.value } } : null
+                        )
+                      }
+                      style={{
+                        width: '100%',
+                        padding: '0.6rem 0.8rem',
+                        borderRadius: '0.6rem',
+                        background: '#fff7ed',
+                        border: '1px solid #f0dcc8',
+                        color: '#2a2437',
+                        fontSize: '0.9rem',
+                        outline: 'none',
+                        boxSizing: 'border-box',
+                      }}
+                    />
+                  )}
+                </div>
+              ))}
+            </div>
+
+            <div
+              style={{
+                padding: '1rem 1.5rem',
+                borderTop: '1px solid #f0dcc8',
+                background: '#fff7ed',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                gap: '0.75rem',
+              }}
+            >
+              <div>
+                {editingTemplate.occurrenceIndex !== null && (
+                  <button
+                    type="button"
+                    onClick={handleDeleteTemplateBlock}
+                    style={{
+                      padding: '0.55rem 0.9rem',
+                      borderRadius: '0.55rem',
+                      background: '#fee2e2',
+                      color: '#b91c1c',
+                      border: 'none',
+                      fontWeight: 700,
+                      fontSize: '0.82rem',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Quitar bloque
+                  </button>
+                )}
+              </div>
+              <div style={{ display: 'flex', gap: '0.65rem' }}>
+                <button
+                  type="button"
+                  onClick={() => setEditingTemplate(null)}
+                  style={{
+                    padding: '0.55rem 1rem',
+                    borderRadius: '0.55rem',
+                    background: '#fdebd8',
+                    color: '#5e566e',
+                    border: 'none',
+                    fontWeight: 600,
+                    fontSize: '0.85rem',
+                    cursor: 'pointer',
+                  }}
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="button"
+                  onClick={handleSaveTemplateModal}
+                  style={{
+                    padding: '0.55rem 1.25rem',
+                    borderRadius: '0.55rem',
+                    background: '#ff7a59',
+                    color: '#2a2437',
+                    border: 'none',
+                    fontWeight: 700,
+                    fontSize: '0.85rem',
+                    cursor: 'pointer',
+                  }}
+                >
+                  {editingTemplate.occurrenceIndex === null ? 'Insertar bloque' : 'Guardar cambios'}
+                </button>
+              </div>
             </div>
           </div>
         </div>

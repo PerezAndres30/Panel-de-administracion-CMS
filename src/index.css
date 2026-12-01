@@ -56,11 +56,11 @@ body {
   background: #e2c8af;
 }
 
-/* Markdown Live Preview Styles */
+/* Markdown Live Preview Styles — 1:1 con .prose de site/src/layouts/Base.astro */
 .markdown-preview-body {
   color: #2a2437;
-  font-size: 1rem;
-  line-height: 1.75;
+  font-size: 1.125rem;
+  line-height: 1.8;
 }
 
 .markdown-preview-body h1,
@@ -69,33 +69,34 @@ body {
 .markdown-preview-body h4 {
   color: #2a2437;
   font-weight: 700;
-  letter-spacing: -0.02em;
-  margin-top: 1.75rem;
-  margin-bottom: 0.75rem;
+  letter-spacing: -0.025em;
+  margin-top: 2.25rem;
+  margin-bottom: 0.85rem;
 }
 
 .markdown-preview-body h1 {
-  font-size: 1.85rem;
+  font-size: 2.25rem;
 }
 
 .markdown-preview-body h2 {
-  font-size: 1.45rem;
+  font-size: 1.65rem;
   border-bottom: 1px solid #f0dcc8;
-  padding-bottom: 0.4rem;
+  padding-bottom: 0.5rem;
+  margin-top: 2.75rem;
 }
 
 .markdown-preview-body h3 {
-  font-size: 1.2rem;
+  font-size: 1.35rem;
 }
 
 .markdown-preview-body p {
   margin-top: 0;
-  margin-bottom: 1.25rem;
-  color: #5e566e;
+  margin-bottom: 1.65rem;
+  color: #3f394a;
 }
 
 .markdown-preview-body a {
-  color: #ff7a59;
+  color: #b8400f;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -108,8 +109,8 @@ body {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 0.88em;
   background: #fdebd8;
-  padding: 0.2em 0.4em;
-  border-radius: 0.3em;
+  padding: 0.2em 0.45em;
+  border-radius: 0.35em;
   color: #b8400f;
   border: 1px solid #f0dcc8;
 }
@@ -117,34 +118,107 @@ body {
 .markdown-preview-body pre {
   background: #2a2437;
   color: #fff7ed;
-  padding: 1.25rem;
-  border-radius: 0.75rem;
+  padding: 1.35rem;
+  border-radius: 1rem;
   overflow-x: auto;
-  border: 1px solid rgba(42, 36, 55, 0.2);
+  margin: 2rem 0;
+  border: 1px solid #f0dcc8;
+  box-shadow: 0 10px 30px rgba(42, 36, 55, 0.15);
 }
 
 .markdown-preview-body pre code {
   background: transparent;
-  color: inherit;
+  color: #fff7ed;
   padding: 0;
   border: none;
+  font-size: 0.9em;
+  line-height: 1.6;
 }
 
 .markdown-preview-body blockquote {
-  margin: 1.5rem 0;
-  padding: 0.75rem 1.25rem;
+  margin: 2rem 0;
+  padding: 0.85rem 1.25rem 0.85rem 1.5rem;
   border-left: 4px solid #ff7a59;
   background: #fdebd8;
-  border-radius: 0 0.5rem 0.5rem 0;
-  color: #2a2437;
+  border-radius: 0 1rem 1rem 0;
+  color: #5e566e;
+  font-size: 1.15rem;
   font-style: italic;
 }
 
 .markdown-preview-body img {
   max-width: 100%;
-  border-radius: 0.75rem;
-  margin: 1.5rem 0;
+  height: auto;
+  border-radius: 1rem;
+  margin: 2rem 0;
   border: 1px solid #f0dcc8;
+  box-shadow: 0 10px 30px rgba(42, 36, 55, 0.08);
+}
+
+.markdown-preview-body ul,
+.markdown-preview-body ol {
+  padding-left: 1.65rem;
+  margin-bottom: 1.75rem;
+  color: #3f394a;
+}
+
+.markdown-preview-body li {
+  margin-bottom: 0.5rem;
+}
+
+.markdown-preview-body hr {
+  border: none;
+  border-top: 1px solid #f0dcc8;
+  margin: 3rem 0;
+}
+
+/* Bloques interactivos en el previsualizador (clic para editar visualmente) */
+.interactive-preview-body .tpl-hero,
+.interactive-preview-body .tpl-two-col,
+.interactive-preview-body .tpl-stats,
+.interactive-preview-body .tpl-callout,
+.interactive-preview-body .tpl-timeline,
+.interactive-preview-body .tpl-quote-card,
+.interactive-preview-body .tpl-media-split,
+.interactive-preview-body .tpl-cta-box {
+  position: relative;
+  cursor: pointer;
+  transition: outline 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.interactive-preview-body .tpl-hero:hover,
+.interactive-preview-body .tpl-two-col:hover,
+.interactive-preview-body .tpl-stats:hover,
+.interactive-preview-body .tpl-callout:hover,
+.interactive-preview-body .tpl-timeline:hover,
+.interactive-preview-body .tpl-quote-card:hover,
+.interactive-preview-body .tpl-media-split:hover,
+.interactive-preview-body .tpl-cta-box:hover {
+  outline: 2px dashed #ff7a59;
+  outline-offset: 4px;
+}
+
+.interactive-preview-body .tpl-hero:hover::after,
+.interactive-preview-body .tpl-two-col:hover::after,
+.interactive-preview-body .tpl-stats:hover::after,
+.interactive-preview-body .tpl-callout:hover::after,
+.interactive-preview-body .tpl-timeline:hover::after,
+.interactive-preview-body .tpl-quote-card:hover::after,
+.interactive-preview-body .tpl-media-split:hover::after,
+.interactive-preview-body .tpl-cta-box:hover::after {
+  content: '✎ Clic para editar bloque';
+  position: absolute;
+  top: -12px;
+  right: 12px;
+  background: #ff7a59;
+  color: #2a2437;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.18rem 0.6rem;
+  border-radius: 9999px;
+  box-shadow: 0 4px 12px rgba(42, 36, 55, 0.2);
+  pointer-events: none;
+  z-index: 5;
 }
 
 .markdown-preview-body table {
