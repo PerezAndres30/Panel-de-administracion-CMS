@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { marked } from 'marked';
 import {
+  domToMarkdown,
   EDITABLE_TEXT_SELECTOR,
   POST_TEMPLATES,
   replaceOrRemoveTemplateOccurrence,
@@ -57,8 +58,8 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
   const [newTagInput, setNewTagInput] = useState('');
   const [isAddingCat, setIsAddingCat] = useState(false);
 
-  // UI state
-  const [viewMode, setViewMode] = useState<'split' | 'editor' | 'preview'>('split');
+  // UI state (modo Visual por defecto: sin terminal oscura)
+  const [viewMode, setViewMode] = useState<'split' | 'editor' | 'preview'>('preview');
   const [saving, setSaving] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -74,6 +75,7 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
 
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const previewRef = useRef<HTMLDivElement>(null);
+  const isSyncingFromPreview = useRef(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const inlineFileInputRef = useRef<HTMLInputElement>(null);
   const templateMenuRef = useRef<HTMLDivElement>(null);
@@ -116,10 +118,35 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
     loadTaxonomies();
   }, []);
 
-  // Format markdown helper
+  // Format markdown or visual WYSIWYG helper
   const insertFormatting = (prefix: string, suffix: string = '', placeholder: string = 'texto') => {
     const textarea = textareaRef.current;
-    if (!textarea) return;
+    if (!textarea) {
+      const container = previewRef.current;
+      if (!container) return;
+      container.focus();
+      if (prefix === '**') {
+        document.execCommand('bold');
+      } else if (prefix === '*') {
+        document.execCommand('italic');
+      } else if (prefix === '## ') {
+        document.execCommand('formatBlock', false, 'h2');
+      } else if (prefix === '- ') {
+        document.execCommand('insertUnorderedList');
+      } else if (prefix === '[') {
+        const url = window.prompt('URL del enlace:', 'https://');
+        if (url) document.execCommand('createLink', false, url);
+      } else if (prefix.startsWith('```')) {
+        document.execCommand('insertHTML', false, `<pre><code>${placeholder}</code></pre><p><br></p>`);
+      } else if (placeholder.includes('![')) {
+        const match = /!\[([^\]]*)\]\(([^)]+)\)/.exec(placeholder.trim());
+        if (match) {
+          document.execCommand('insertHTML', false, `<img src="${match[2]}" alt="${match[1]}" /><p><br></p>`);
+        }
+      }
+      syncFromPreview();
+      return;
+    }
     const start = textarea.selectionStart;
     const end = textarea.selectionEnd;
     const current = textarea.value;
@@ -285,22 +312,38 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
     }
   };
 
-  // Renderizar HTML en previewRef y habilitar edición directa en línea en cada elemento
+  const syncFromPreview = () => {
+    const container = previewRef.current;
+    if (!container) return;
+    isSyncingFromPreview.current = true;
+    setBodyMd(domToMarkdown(container));
+  };
+
+  // Renderizar HTML en previewRef y habilitar edición directa en línea
   useEffect(() => {
     const container = previewRef.current;
     if (!container) return;
+    if (isSyncingFromPreview.current) {
+      isSyncingFromPreview.current = false;
+      return;
+    }
     // Evitar re-renderizar el DOM mientras el usuario escribe dentro del preview
     if (document.activeElement && container.contains(document.activeElement)) return;
 
-    let html = '<p>Error al renderizar Markdown.</p>';
-    try {
-      html = marked.parse(bodyMd || '*Sin contenido todavía...*') as string;
-    } catch {}
+    let html = '';
+    if (bodyMd.trim()) {
+      try {
+        html = marked.parse(bodyMd) as string;
+      } catch {
+        html = '<p>Error al renderizar contenido.</p>';
+      }
+    }
     container.innerHTML = html;
 
     for (const tpl of POST_TEMPLATES) {
-      const blocks = Array.from(container.querySelectorAll(tpl.selector));
+      const blocks = Array.from(container.querySelectorAll<HTMLElement>(tpl.selector));
       blocks.forEach((blockEl, occurrenceIndex) => {
+        blockEl.contentEditable = 'false';
         blockEl.querySelectorAll<HTMLElement>(EDITABLE_TEXT_SELECTOR).forEach((el) => {
           el.contentEditable = 'true';
           el.spellcheck = true;
@@ -327,26 +370,9 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
     }
   }, [bodyMd, viewMode, editingTemplate]);
 
-  // Sincronizar cambios escritos directamente en el preview hacia bodyMd al salir del campo
-  const handlePreviewBlur = (e: React.FocusEvent<HTMLDivElement>) => {
-    const target = e.target as HTMLElement;
-    const container = previewRef.current;
-    if (!container || !target.isContentEditable) return;
-
-    for (const tpl of POST_TEMPLATES) {
-      const blockEl = target.closest(tpl.selector);
-      if (blockEl && container.contains(blockEl)) {
-        const allMatching = Array.from(container.querySelectorAll(tpl.selector));
-        const occurrenceIndex = allMatching.indexOf(blockEl);
-        if (occurrenceIndex !== -1) {
-          const updatedHtml = tpl.render({ ...tpl.defaults, ...tpl.extract(blockEl) });
-          setBodyMd((prev) =>
-            replaceOrRemoveTemplateOccurrence(prev, tpl.id, occurrenceIndex, updatedHtml)
-          );
-        }
-        return;
-      }
-    }
+  // Sincronizar cambios escritos directamente en el preview hacia bodyMd
+  const handlePreviewBlur = () => {
+    syncFromPreview();
   };
 
   // Evitar que los enlaces dentro de elementos editables naveguen al hacer clic para editar su texto
@@ -473,12 +499,12 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
             }}
           >
             <button
-              onClick={() => setViewMode('editor')}
-              title="Solo Editor"
+              onClick={() => setViewMode('preview')}
+              title="Editor Visual (recomendado)"
               style={{
-                background: viewMode === 'editor' ? '#ff7a59' : 'transparent',
-                color: viewMode === 'editor' ? '#2a2437' : '#c4bccc',
-                fontWeight: viewMode === 'editor' ? 700 : 500,
+                background: viewMode === 'preview' ? '#ff7a59' : 'transparent',
+                color: viewMode === 'preview' ? '#2a2437' : '#c4bccc',
+                fontWeight: viewMode === 'preview' ? 700 : 500,
                 border: 'none',
                 padding: '0.4rem 0.65rem',
                 borderRadius: '0.45rem',
@@ -489,7 +515,7 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
                 fontSize: '0.8rem',
               }}
             >
-              <Edit3 size={15} /> Editor
+              <Eye size={15} /> Visual
             </button>
             <button
               onClick={() => setViewMode('split')}
@@ -511,12 +537,12 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
               <Columns size={15} /> Dividido
             </button>
             <button
-              onClick={() => setViewMode('preview')}
-              title="Solo Vista Previa"
+              onClick={() => setViewMode('editor')}
+              title="Solo Código Markdown"
               style={{
-                background: viewMode === 'preview' ? '#ff7a59' : 'transparent',
-                color: viewMode === 'preview' ? '#2a2437' : '#c4bccc',
-                fontWeight: viewMode === 'preview' ? 700 : 500,
+                background: viewMode === 'editor' ? '#ff7a59' : 'transparent',
+                color: viewMode === 'editor' ? '#2a2437' : '#c4bccc',
+                fontWeight: viewMode === 'editor' ? 700 : 500,
                 border: 'none',
                 padding: '0.4rem 0.65rem',
                 borderRadius: '0.45rem',
@@ -527,7 +553,7 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
                 fontSize: '0.8rem',
               }}
             >
-              <Eye size={15} /> Vista Previa
+              <Edit3 size={15} /> Código
             </button>
           </div>
 
@@ -1109,11 +1135,14 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
                       </div>
                     )}
 
-                    {/* Prose Content (direct inline editing on template elements) */}
+                    {/* Prose Content (direct inline WYSIWYG editing) */}
                     <div
                       ref={previewRef}
+                      contentEditable
+                      suppressContentEditableWarning
                       className="markdown-preview-body interactive-preview-body"
                       onClick={handlePreviewClick}
+                      onInput={syncFromPreview}
                       onBlurCapture={handlePreviewBlur}
                     />
 

@@ -408,3 +408,89 @@ export function replaceOrRemoveTemplateOccurrence(
 
   return markdown;
 }
+
+function inlineToMd(node: Node): string {
+  if (node.nodeType === Node.TEXT_NODE) {
+    return node.textContent || '';
+  }
+  if (node.nodeType !== Node.ELEMENT_NODE) return '';
+  const el = node as HTMLElement;
+  const tag = el.tagName.toLowerCase();
+  if (tag === 'br') return '\n';
+  if (tag === 'img') {
+    const src = el.getAttribute('src') || '';
+    const alt = el.getAttribute('alt') || 'imagen';
+    return `![${alt}](${src})`;
+  }
+  const inner = Array.from(el.childNodes).map(inlineToMd).join('');
+  if (tag === 'strong' || tag === 'b') return inner ? `**${inner}**` : '';
+  if (tag === 'em' || tag === 'i') return inner ? `*${inner}*` : '';
+  if (tag === 'code') return inner ? `\`${inner}\`` : '';
+  if (tag === 'a') {
+    const href = el.getAttribute('href') || '#';
+    return `[${inner}](${href})`;
+  }
+  return inner;
+}
+
+/**
+ * Serializa el contenido del previsualizador editable (WYSIWYG) a Markdown + bloques HTML limpios.
+ */
+export function domToMarkdown(container: HTMLElement): string {
+  const blocks: string[] = [];
+
+  for (const child of Array.from(container.childNodes)) {
+    if (child.nodeType === Node.TEXT_NODE) {
+      const t = (child.textContent || '').trim();
+      if (t) blocks.push(t);
+      continue;
+    }
+    if (child.nodeType !== Node.ELEMENT_NODE) continue;
+
+    const el = child as HTMLElement;
+    const matchedTpl = POST_TEMPLATES.find((t) => el.matches(t.selector));
+    if (matchedTpl) {
+      blocks.push(matchedTpl.render({ ...matchedTpl.defaults, ...matchedTpl.extract(el) }));
+      continue;
+    }
+
+    const tag = el.tagName.toLowerCase();
+    if (tag === 'h1') {
+      const text = inlineToMd(el).trim();
+      if (text) blocks.push(`# ${text}`);
+    } else if (tag === 'h2') {
+      const text = inlineToMd(el).trim();
+      if (text) blocks.push(`## ${text}`);
+    } else if (tag === 'h3') {
+      const text = inlineToMd(el).trim();
+      if (text) blocks.push(`### ${text}`);
+    } else if (tag === 'h4') {
+      const text = inlineToMd(el).trim();
+      if (text) blocks.push(`#### ${text}`);
+    } else if (tag === 'blockquote') {
+      const text = inlineToMd(el).trim();
+      if (text) blocks.push(text.split('\n').map((l) => `> ${l}`).join('\n'));
+    } else if (tag === 'pre') {
+      const code = el.textContent || '';
+      blocks.push(`\`\`\`\n${code.replace(/\n+$/, '')}\n\`\`\``);
+    } else if (tag === 'ul') {
+      const items = Array.from(el.querySelectorAll(':scope > li'))
+        .map((li) => `- ${inlineToMd(li).trim()}`)
+        .filter((s) => s !== '-');
+      if (items.length) blocks.push(items.join('\n'));
+    } else if (tag === 'ol') {
+      const items = Array.from(el.querySelectorAll(':scope > li'))
+        .map((li, i) => `${i + 1}. ${inlineToMd(li).trim()}`);
+      if (items.length) blocks.push(items.join('\n'));
+    } else if (tag === 'hr') {
+      blocks.push('---');
+    } else if (tag === 'img') {
+      blocks.push(inlineToMd(el));
+    } else {
+      const text = inlineToMd(el).trim();
+      if (text) blocks.push(text);
+    }
+  }
+
+  return blocks.join('\n\n');
+}

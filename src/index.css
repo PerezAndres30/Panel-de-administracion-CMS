@@ -213,6 +213,18 @@ body {
   outline-offset: 3px;
 }
 
+.interactive-preview-body {
+  min-height: 260px;
+  outline: none;
+}
+
+.interactive-preview-body:empty::before {
+  content: 'Haz clic aquí para empezar a escribir tu artículo, o usa "Elementos" arriba para insertar bloques...';
+  color: #8a8296;
+  font-style: italic;
+  pointer-events: none;
+}
+
 .interactive-preview-body .tpl-block-gear {
   position: absolute;
   top: -12px;
