@@ -16,9 +16,152 @@ import {
   Plus,
   ArrowLeft,
   Sparkles,
-  AlertCircle
+  AlertCircle,
+  LayoutTemplate,
+  ChevronDown
 } from 'lucide-react';
 import { marked } from 'marked';
+
+/**
+ * Catálogo de plantillas HTML/CSS con formas y layouts que no se pueden
+ * generar con la barra Markdown estándar. Se renderizan tanto en la vista
+ * previa del editor (.markdown-preview-body) como en el blog público (.prose).
+ */
+interface PostTemplate {
+  id: string;
+  name: string;
+  description: string;
+  badge: string;
+  snippet: string;
+}
+
+const POST_TEMPLATES: PostTemplate[] = [
+  {
+    id: 'hero',
+    name: 'Hero / Portada destacada',
+    description: 'Banner oscuro redondeado con insignia, título grande y botón.',
+    badge: 'Portada',
+    snippet: `<div class="tpl-hero">
+  <span class="tpl-hero-badge">Guía destacada</span>
+  <h2>Título impactante de la sección</h2>
+  <p>Resumen breve o propuesta de valor para atrapar al lector desde el primer vistazo.</p>
+  <a class="tpl-hero-cta" href="#inicio">Explorar contenido →</a>
+</div>`,
+  },
+  {
+    id: 'two-col',
+    name: 'Dos columnas (Comparativa)',
+    description: 'Tarjetas lado a lado ideales para pros/contras o dos conceptos.',
+    badge: '2 Col',
+    snippet: `<div class="tpl-two-col">
+  <div class="tpl-col-card">
+    <h3>Ventajas / Opción A</h3>
+    <p>Describe aquí el primer bloque, sus puntos fuertes o características clave.</p>
+  </div>
+  <div class="tpl-col-card tpl-col-card--accent">
+    <h3>Consideraciones / Opción B</h3>
+    <p>Describe aquí el segundo bloque para contrastar o complementar la idea.</p>
+  </div>
+</div>`,
+  },
+  {
+    id: 'stats',
+    name: 'Tarjetas de métricas (KPIs)',
+    description: '3 tarjetas con cifras grandes para destacar resultados o datos.',
+    badge: 'KPIs',
+    snippet: `<div class="tpl-stats">
+  <div class="tpl-stat-card">
+    <span class="tpl-stat-value">+140%</span>
+    <span class="tpl-stat-label">Rendimiento</span>
+  </div>
+  <div class="tpl-stat-card">
+    <span class="tpl-stat-value">3.2x</span>
+    <span class="tpl-stat-label">Velocidad de carga</span>
+  </div>
+  <div class="tpl-stat-card">
+    <span class="tpl-stat-value">99.9%</span>
+    <span class="tpl-stat-label">Disponibilidad</span>
+  </div>
+</div>`,
+  },
+  {
+    id: 'callout',
+    name: 'Aviso / Callout destacado',
+    description: 'Caja redondeada con borde lateral e icono para notas o tips.',
+    badge: 'Aviso',
+    snippet: `<div class="tpl-callout">
+  <div class="tpl-callout-title">💡 Consejo clave</div>
+  <p>Escribe aquí una recomendación importante, advertencia o dato que no deba pasar desapercibido.</p>
+</div>`,
+  },
+  {
+    id: 'timeline',
+    name: 'Pasos / Línea de tiempo',
+    description: 'Secuencia vertical numerada para tutoriales o procesos.',
+    badge: 'Pasos',
+    snippet: `<div class="tpl-timeline">
+  <div class="tpl-step">
+    <span class="tpl-step-num">1</span>
+    <div class="tpl-step-body">
+      <h4>Primer paso del proceso</h4>
+      <p>Explica qué debe hacer el lector en esta etapa inicial.</p>
+    </div>
+  </div>
+  <div class="tpl-step">
+    <span class="tpl-step-num">2</span>
+    <div class="tpl-step-body">
+      <h4>Segundo paso</h4>
+      <p>Detalla la configuración o acción intermedia necesaria.</p>
+    </div>
+  </div>
+  <div class="tpl-step">
+    <span class="tpl-step-num">3</span>
+    <div class="tpl-step-body">
+      <h4>Resultado final</h4>
+      <p>Cierra con la verificación o beneficio obtenido al completar los pasos.</p>
+    </div>
+  </div>
+</div>`,
+  },
+  {
+    id: 'quote',
+    name: 'Cita editorial (Pull Quote)',
+    description: 'Tarjeta estilizada con comillas grandes y autor.',
+    badge: 'Cita',
+    snippet: `<div class="tpl-quote-card">
+  <span class="tpl-quote-mark">“</span>
+  <p class="tpl-quote-text">Los buenos datos no solo responden preguntas: cambian la forma en que tomamos decisiones todos los días.</p>
+  <div class="tpl-quote-author">— Equipo AnData</div>
+</div>`,
+  },
+  {
+    id: 'media-split',
+    name: 'Imagen + Texto (Split)',
+    description: 'Tarjeta dividida con imagen a la izquierda y texto a la derecha.',
+    badge: 'Media',
+    snippet: `<div class="tpl-media-split">
+  <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&q=80" alt="Visualización de datos" />
+  <div class="tpl-media-content">
+    <span class="tpl-media-tag">Caso práctico</span>
+    <h3>Título del bloque visual</h3>
+    <p>Combina una captura o fotografía con una explicación clara y estructurada sin romper el flujo del artículo.</p>
+  </div>
+</div>`,
+  },
+  {
+    id: 'cta',
+    name: 'Tarjeta CTA / Cierre',
+    description: 'Bloque de llamado a la acción con degradado cálido y botón.',
+    badge: 'CTA',
+    snippet: `<div class="tpl-cta-box">
+  <div class="tpl-cta-copy">
+    <h3>¿Listo para llevar esto a producción?</h3>
+    <p>Descarga la guía completa o explora más recursos en nuestro portafolio.</p>
+  </div>
+  <a class="tpl-cta-btn" href="https://ejemplo.com">Ver más →</a>
+</div>`,
+  },
+];
 
 interface Props {
   initialPost?: Partial<Post> | null;
@@ -57,10 +200,23 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
   const [imageModalOpen, setImageModalOpen] = useState(false);
   const [modalImageUrl, setModalImageUrl] = useState('');
   const [modalImageAlt, setModalImageAlt] = useState('');
+  const [templateMenuOpen, setTemplateMenuOpen] = useState(false);
 
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const inlineFileInputRef = useRef<HTMLInputElement>(null);
+  const templateMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!templateMenuOpen) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (templateMenuRef.current && !templateMenuRef.current.contains(e.target as Node)) {
+        setTemplateMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
+  }, [templateMenuOpen]);
 
   // Auto-generate slug from title if new post
   useEffect(() => {
@@ -103,6 +259,34 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
     setTimeout(() => {
       textarea.focus();
       textarea.setSelectionRange(start + prefix.length, start + prefix.length + selected.length);
+    }, 10);
+  };
+
+  // Insert structural HTML/CSS template at cursor (or append if in preview-only mode)
+  const insertTemplate = (snippet: string) => {
+    const cleanSnippet = snippet.trim();
+    const textarea = textareaRef.current;
+    if (!textarea) {
+      const nextValue = bodyMd.trim() ? `${bodyMd.trimEnd()}\n\n${cleanSnippet}\n\n` : `${cleanSnippet}\n\n`;
+      setBodyMd(nextValue);
+      setTemplateMenuOpen(false);
+      return;
+    }
+
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+    const current = textarea.value;
+    const prefix = start > 0 && !current.substring(0, start).endsWith('\n\n') ? '\n\n' : '';
+    const suffix = '\n\n';
+    const insertion = `${prefix}${cleanSnippet}${suffix}`;
+    const nextValue = current.substring(0, start) + insertion + current.substring(end);
+    setBodyMd(nextValue);
+    setTemplateMenuOpen(false);
+
+    setTimeout(() => {
+      textarea.focus();
+      const caret = start + insertion.length;
+      textarea.setSelectionRange(caret, caret);
     }, 10);
   };
 
@@ -652,6 +836,118 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
                 onChange={handleInlineImageUpload}
                 style={{ display: 'none' }}
               />
+
+              <div style={{ width: '1px', height: '18px', background: '#334155', margin: '0 0.35rem' }} />
+
+              {/* Templates Dropdown (Custom shapes & layouts) */}
+              <div ref={templateMenuRef} style={{ position: 'relative' }}>
+                <button
+                  type="button"
+                  onClick={() => setTemplateMenuOpen((prev) => !prev)}
+                  title="Insertar plantilla con forma o diseño especial"
+                  style={{
+                    ...toolBtnStyle,
+                    color: templateMenuOpen ? '#2a2437' : '#ff7a59',
+                    background: templateMenuOpen ? '#ff7a59' : 'rgba(255, 122, 89, 0.12)',
+                    border: '1px solid rgba(255, 122, 89, 0.35)',
+                    padding: '0.35rem 0.65rem',
+                    fontWeight: 600,
+                  }}
+                >
+                  <LayoutTemplate size={16} />
+                  <span style={{ fontSize: '0.8rem' }}>Plantillas</span>
+                  <ChevronDown size={14} />
+                </button>
+
+                {templateMenuOpen && (
+                  <div
+                    style={{
+                      position: 'absolute',
+                      top: 'calc(100% + 0.45rem)',
+                      left: 0,
+                      width: '320px',
+                      maxHeight: '330px',
+                      overflowY: 'auto',
+                      background: '#fff7ed',
+                      border: '1px solid #f0dcc8',
+                      borderRadius: '0.75rem',
+                      boxShadow: '0 16px 40px rgba(42, 36, 55, 0.35)',
+                      padding: '0.5rem',
+                      zIndex: 50,
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '0.25rem',
+                    }}
+                  >
+                    <div
+                      style={{
+                        padding: '0.35rem 0.6rem 0.45rem',
+                        fontSize: '0.72rem',
+                        fontWeight: 700,
+                        textTransform: 'uppercase',
+                        letterSpacing: '0.06em',
+                        color: '#8a8296',
+                        borderBottom: '1px solid #f0dcc8',
+                        marginBottom: '0.2rem',
+                      }}
+                    >
+                      Bloques y formas especiales
+                    </div>
+
+                    {POST_TEMPLATES.map((tpl) => (
+                      <button
+                        key={tpl.id}
+                        type="button"
+                        onClick={() => insertTemplate(tpl.snippet)}
+                        style={{
+                          width: '100%',
+                          textAlign: 'left',
+                          background: '#ffffff',
+                          border: '1px solid #f0dcc8',
+                          borderRadius: '0.55rem',
+                          padding: '0.55rem 0.7rem',
+                          cursor: 'pointer',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: '0.2rem',
+                          transition: 'border-color 0.15s ease, background 0.15s ease',
+                        }}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.borderColor = '#ff7a59';
+                          e.currentTarget.style.background = '#fdebd8';
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.borderColor = '#f0dcc8';
+                          e.currentTarget.style.background = '#ffffff';
+                        }}
+                      >
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
+                          <span style={{ fontSize: '0.84rem', fontWeight: 700, color: '#2a2437' }}>
+                            {tpl.name}
+                          </span>
+                          <span
+                            style={{
+                              fontSize: '0.68rem',
+                              fontWeight: 700,
+                              padding: '0.12rem 0.45rem',
+                              borderRadius: '9999px',
+                              background: '#fdebd8',
+                              color: '#b8400f',
+                              border: '1px solid #f0dcc8',
+                              flexShrink: 0,
+                            }}
+                          >
+                            {tpl.badge}
+                          </span>
+                        </div>
+                        <span style={{ fontSize: '0.75rem', color: '#5e566e', lineHeight: 1.35 }}>
+                          {tpl.description}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
 
               <div style={{ marginLeft: 'auto', fontSize: '0.75rem', color: '#64748b' }}>
                 Markdown · Vista previa en vivo
