@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { marked } from 'marked';
 import {
+  EDITABLE_TEXT_SELECTOR,
   POST_TEMPLATES,
   replaceOrRemoveTemplateOccurrence,
   type PostTemplateDef,
@@ -72,6 +73,7 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
   } | null>(null);
 
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const previewRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const inlineFileInputRef = useRef<HTMLInputElement>(null);
   const templateMenuRef = useRef<HTMLDivElement>(null);
@@ -283,35 +285,76 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
     }
   };
 
-  // Render markdown to HTML for live preview
-  const getRenderedHtml = () => {
-    try {
-      return marked.parse(bodyMd || '*Sin contenido todavía...*') as string;
-    } catch {
-      return '<p>Error al renderizar Markdown.</p>';
-    }
-  };
+  // Renderizar HTML en previewRef y habilitar edición directa en línea en cada elemento
+  useEffect(() => {
+    const container = previewRef.current;
+    if (!container) return;
+    // Evitar re-renderizar el DOM mientras el usuario escribe dentro del preview
+    if (document.activeElement && container.contains(document.activeElement)) return;
 
-  // Click on any template block inside the Live Preview to edit it visually
-  const handlePreviewClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    let html = '<p>Error al renderizar Markdown.</p>';
+    try {
+      html = marked.parse(bodyMd || '*Sin contenido todavía...*') as string;
+    } catch {}
+    container.innerHTML = html;
+
+    for (const tpl of POST_TEMPLATES) {
+      const blocks = Array.from(container.querySelectorAll(tpl.selector));
+      blocks.forEach((blockEl, occurrenceIndex) => {
+        blockEl.querySelectorAll<HTMLElement>(EDITABLE_TEXT_SELECTOR).forEach((el) => {
+          el.contentEditable = 'true';
+          el.spellcheck = true;
+        });
+
+        if (!blockEl.querySelector('.tpl-block-gear')) {
+          const gear = document.createElement('button');
+          gear.type = 'button';
+          gear.className = 'tpl-block-gear';
+          gear.contentEditable = 'false';
+          gear.textContent = '⚙ Ajustar / Quitar';
+          gear.addEventListener('click', (ev) => {
+            ev.preventDefault();
+            ev.stopPropagation();
+            setEditingTemplate({
+              template: tpl,
+              values: { ...tpl.defaults, ...tpl.extract(blockEl) },
+              occurrenceIndex,
+            });
+          });
+          blockEl.appendChild(gear);
+        }
+      });
+    }
+  }, [bodyMd, viewMode, editingTemplate]);
+
+  // Sincronizar cambios escritos directamente en el preview hacia bodyMd al salir del campo
+  const handlePreviewBlur = (e: React.FocusEvent<HTMLDivElement>) => {
     const target = e.target as HTMLElement;
-    const container = e.currentTarget;
+    const container = previewRef.current;
+    if (!container || !target.isContentEditable) return;
 
     for (const tpl of POST_TEMPLATES) {
       const blockEl = target.closest(tpl.selector);
       if (blockEl && container.contains(blockEl)) {
-        e.preventDefault();
         const allMatching = Array.from(container.querySelectorAll(tpl.selector));
         const occurrenceIndex = allMatching.indexOf(blockEl);
         if (occurrenceIndex !== -1) {
-          setEditingTemplate({
-            template: tpl,
-            values: { ...tpl.defaults, ...tpl.extract(blockEl) },
-            occurrenceIndex,
-          });
+          const updatedHtml = tpl.render({ ...tpl.defaults, ...tpl.extract(blockEl) });
+          setBodyMd((prev) =>
+            replaceOrRemoveTemplateOccurrence(prev, tpl.id, occurrenceIndex, updatedHtml)
+          );
         }
         return;
       }
+    }
+  };
+
+  // Evitar que los enlaces dentro de elementos editables naveguen al hacer clic para editar su texto
+  const handlePreviewClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    const target = e.target as HTMLElement;
+    const anchor = target.closest('a');
+    if (anchor && e.currentTarget.contains(anchor)) {
+      e.preventDefault();
     }
   };
 
@@ -759,12 +802,12 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
 
               <div style={{ width: '1px', height: '18px', background: '#e2c8af', margin: '0 0.35rem' }} />
 
-              {/* Templates Dropdown (Custom shapes & layouts) */}
+              {/* Elementos Dropdown (Bloques con formas y vista previa visual) */}
               <div ref={templateMenuRef} style={{ position: 'relative' }}>
                 <button
                   type="button"
                   onClick={() => setTemplateMenuOpen((prev) => !prev)}
-                  title="Insertar plantilla con forma o diseño especial"
+                  title="Insertar elemento visual con forma o diseño especial"
                   style={{
                     ...toolBtnStyle,
                     color: templateMenuOpen ? '#fff7ed' : '#b8400f',
@@ -775,7 +818,7 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
                   }}
                 >
                   <LayoutTemplate size={16} />
-                  <span style={{ fontSize: '0.8rem' }}>Plantillas</span>
+                  <span style={{ fontSize: '0.8rem' }}>Elementos</span>
                   <ChevronDown size={14} />
                 </button>
 
@@ -785,93 +828,126 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
                       position: 'absolute',
                       top: 'calc(100% + 0.45rem)',
                       left: 0,
-                      width: '320px',
-                      maxHeight: '330px',
+                      width: '540px',
+                      maxWidth: 'calc(100vw - 4rem)',
+                      maxHeight: '410px',
                       overflowY: 'auto',
                       background: '#fff7ed',
                       border: '1px solid #f0dcc8',
-                      borderRadius: '0.75rem',
-                      boxShadow: '0 16px 40px rgba(42, 36, 55, 0.35)',
-                      padding: '0.5rem',
+                      borderRadius: '0.85rem',
+                      boxShadow: '0 18px 44px rgba(42, 36, 55, 0.35)',
+                      padding: '0.75rem',
                       zIndex: 50,
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: '0.25rem',
                     }}
                   >
                     <div
                       style={{
-                        padding: '0.35rem 0.6rem 0.45rem',
+                        padding: '0.2rem 0.25rem 0.55rem',
                         fontSize: '0.72rem',
                         fontWeight: 700,
                         textTransform: 'uppercase',
                         letterSpacing: '0.06em',
                         color: '#8a8296',
                         borderBottom: '1px solid #f0dcc8',
-                        marginBottom: '0.2rem',
+                        marginBottom: '0.65rem',
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
                       }}
                     >
-                      Bloques y formas especiales
+                      <span>Elementos visuales</span>
+                      <span style={{ fontWeight: 500, textTransform: 'none', letterSpacing: 0 }}>
+                        Haz clic para insertar y editar en el preview
+                      </span>
                     </div>
 
-                    {POST_TEMPLATES.map((tpl) => (
-                      <button
-                        key={tpl.id}
-                        type="button"
-                        onClick={() => {
-                          setTemplateMenuOpen(false);
-                          setEditingTemplate({
-                            template: tpl,
-                            values: { ...tpl.defaults },
-                            occurrenceIndex: null,
-                          });
-                        }}
-                        style={{
-                          width: '100%',
-                          textAlign: 'left',
-                          background: '#ffffff',
-                          border: '1px solid #f0dcc8',
-                          borderRadius: '0.55rem',
-                          padding: '0.55rem 0.7rem',
-                          cursor: 'pointer',
-                          display: 'flex',
-                          flexDirection: 'column',
-                          gap: '0.2rem',
-                          transition: 'border-color 0.15s ease, background 0.15s ease',
-                        }}
-                        onMouseEnter={(e) => {
-                          e.currentTarget.style.borderColor = '#ff7a59';
-                          e.currentTarget.style.background = '#fdebd8';
-                        }}
-                        onMouseLeave={(e) => {
-                          e.currentTarget.style.borderColor = '#f0dcc8';
-                          e.currentTarget.style.background = '#ffffff';
-                        }}
-                      >
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
-                          <span style={{ fontSize: '0.84rem', fontWeight: 700, color: '#2a2437' }}>
-                            {tpl.name}
-                          </span>
-                          <span
+                    <div
+                      style={{
+                        display: 'grid',
+                        gridTemplateColumns: 'repeat(auto-fill, minmax(230px, 1fr))',
+                        gap: '0.6rem',
+                      }}
+                    >
+                      {POST_TEMPLATES.map((tpl) => (
+                        <button
+                          key={tpl.id}
+                          type="button"
+                          onClick={() => {
+                            setTemplateMenuOpen(false);
+                            insertTemplate(tpl.render(tpl.defaults));
+                          }}
+                          style={{
+                            width: '100%',
+                            textAlign: 'left',
+                            background: '#ffffff',
+                            border: '1px solid #f0dcc8',
+                            borderRadius: '0.7rem',
+                            padding: '0.55rem',
+                            cursor: 'pointer',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            gap: '0.45rem',
+                            transition: 'border-color 0.15s ease, box-shadow 0.15s ease',
+                          }}
+                          onMouseEnter={(e) => {
+                            e.currentTarget.style.borderColor = '#ff7a59';
+                            e.currentTarget.style.boxShadow = '0 6px 16px rgba(255, 122, 89, 0.18)';
+                          }}
+                          onMouseLeave={(e) => {
+                            e.currentTarget.style.borderColor = '#f0dcc8';
+                            e.currentTarget.style.boxShadow = 'none';
+                          }}
+                        >
+                          {/* Mini previsualización visual real del elemento */}
+                          <div
                             style={{
-                              fontSize: '0.68rem',
-                              fontWeight: 700,
-                              padding: '0.12rem 0.45rem',
-                              borderRadius: '9999px',
-                              background: '#fdebd8',
-                              color: '#b8400f',
+                              width: '100%',
+                              height: '92px',
+                              borderRadius: '0.5rem',
+                              background: '#fff7ed',
                               border: '1px solid #f0dcc8',
-                              flexShrink: 0,
+                              overflow: 'hidden',
+                              position: 'relative',
+                              pointerEvents: 'none',
+                              padding: '0.45rem',
                             }}
                           >
-                            {tpl.badge}
+                            <div
+                              className="markdown-preview-body element-mini-preview"
+                              style={{
+                                transform: 'scale(0.38)',
+                                transformOrigin: 'top left',
+                                width: '255%',
+                              }}
+                              dangerouslySetInnerHTML={{ __html: tpl.render(tpl.defaults) }}
+                            />
+                          </div>
+
+                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.4rem' }}>
+                            <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#2a2437' }}>
+                              {tpl.name}
+                            </span>
+                            <span
+                              style={{
+                                fontSize: '0.66rem',
+                                fontWeight: 700,
+                                padding: '0.1rem 0.45rem',
+                                borderRadius: '9999px',
+                                background: '#fdebd8',
+                                color: '#b8400f',
+                                border: '1px solid #f0dcc8',
+                                flexShrink: 0,
+                              }}
+                            >
+                              {tpl.badge}
+                            </span>
+                          </div>
+                          <span style={{ fontSize: '0.73rem', color: '#5e566e', lineHeight: 1.3 }}>
+                            {tpl.description}
                           </span>
-                        </div>
-                        <span style={{ fontSize: '0.75rem', color: '#5e566e', lineHeight: 1.35 }}>
-                          {tpl.description}
-                        </span>
-                      </button>
-                    ))}
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 )}
               </div>
@@ -1008,7 +1084,7 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
                           </div>
                         </div>
                         <span style={{ fontSize: '0.75rem', color: '#8a8296', fontWeight: 600 }}>
-                          Haz clic en cualquier plantilla para editarla
+                          Haz clic en cualquier texto de un elemento para editarlo aquí
                         </span>
                       </div>
                     </header>
@@ -1033,11 +1109,12 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
                       </div>
                     )}
 
-                    {/* Prose Content */}
+                    {/* Prose Content (direct inline editing on template elements) */}
                     <div
+                      ref={previewRef}
                       className="markdown-preview-body interactive-preview-body"
                       onClick={handlePreviewClick}
-                      dangerouslySetInnerHTML={{ __html: getRenderedHtml() }}
+                      onBlurCapture={handlePreviewBlur}
                     />
 
                     {/* Tags */}

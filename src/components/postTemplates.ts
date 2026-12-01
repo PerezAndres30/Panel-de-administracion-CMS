@@ -330,6 +330,30 @@ export const POST_TEMPLATES: PostTemplateDef[] = [
 
 export const getTemplateById = (id: string) => POST_TEMPLATES.find((t) => t.id === id);
 
+/** Selectores de texto editables directamente en el previsualizador (contentEditable). */
+export const EDITABLE_TEXT_SELECTOR = [
+  '.tpl-hero-badge',
+  '.tpl-hero h2',
+  '.tpl-hero p',
+  '.tpl-hero-cta',
+  '.tpl-col-card h3',
+  '.tpl-col-card p',
+  '.tpl-stat-value',
+  '.tpl-stat-label',
+  '.tpl-callout-title',
+  '.tpl-callout p',
+  '.tpl-step-body h4',
+  '.tpl-step-body p',
+  '.tpl-quote-text',
+  '.tpl-quote-author',
+  '.tpl-media-tag',
+  '.tpl-media-content h3',
+  '.tpl-media-content p',
+  '.tpl-cta-copy h3',
+  '.tpl-cta-copy p',
+  '.tpl-cta-btn',
+].join(', ');
+
 /**
  * Encuentra el bloque HTML en `markdown` correspondiente al n-ésimo elemento de una plantilla
  * (por clase raíz, ej. `tpl-hero`) para poder editarlo o eliminarlo al hacer clic en el preview.
