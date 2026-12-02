@@ -238,17 +238,22 @@ export const LandingManager: React.FC = () => {
 
   return (
     <div>
-      {/* Status banner (sticky al hacer scroll) */}
+      {/* Status banner + mensajes (sticky al hacer scroll) */}
       <div style={{
         position: 'sticky',
         top: '1rem',
         zIndex: 30,
+        marginBottom: '2rem',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '0.75rem',
+      }}>
+      <div style={{
         background: 'rgba(255, 255, 255, 0.95)',
         backdropFilter: 'blur(8px)',
         border: '1px solid #f0dcc8',
         borderRadius: '1.25rem',
         padding: '1.25rem 1.5rem',
-        marginBottom: '2rem',
         display: 'flex',
         justifyContent: 'space-between',
         alignItems: 'center',
@@ -328,16 +333,17 @@ export const LandingManager: React.FC = () => {
         <div style={{
           padding: '0.75rem 1rem',
           borderRadius: '0.75rem',
-          marginBottom: '1.5rem',
           fontSize: '0.9rem',
           fontWeight: 600,
           background: msg.type === 'success' ? '#dcf3ee' : '#fdebd8',
           color: msg.type === 'success' ? '#0f6b60' : '#b8400f',
-          border: `1px solid ${msg.type === 'success' ? '#b7e8de' : '#fed7aa'}`
+          border: `1px solid ${msg.type === 'success' ? '#b7e8de' : '#fed7aa'}`,
+          boxShadow: '0 6px 18px rgba(42, 36, 55, 0.08)',
         }}>
           {msg.text}
         </div>
       )}
+      </div>
 
       {/* Grid de Secciones */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(380px, 1fr))', gap: '1.75rem' }}>
