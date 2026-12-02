@@ -7,8 +7,9 @@
 export interface TemplateField {
   key: string;
   label: string;
-  type: 'text' | 'textarea' | 'url';
+  type: 'text' | 'textarea' | 'url' | 'color' | 'select';
   placeholder?: string;
+  options?: { value: string; label: string }[];
 }
 
 export interface PostTemplateDef {
@@ -32,6 +33,34 @@ const esc = (str: string) =>
 
 const txt = (el: Element | null) => (el?.textContent || '').trim();
 const attr = (el: Element | null, name: string) => (el?.getAttribute(name) || '').trim();
+const sty = (el: Element | null, prop: keyof CSSStyleDeclaration) => {
+  if (!el || !(el instanceof HTMLElement)) return '';
+  return String(el.style[prop] || '').trim();
+};
+
+const toHex = (val: string, fallback: string) => {
+  const s = (val || '').trim();
+  if (/^#[0-9a-f]{6}$/i.test(s)) return s.toLowerCase();
+  const m = /^rgb\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)$/i.exec(s);
+  if (!m) return fallback;
+  return (
+    '#' +
+    [m[1], m[2], m[3]]
+      .map((n) => Math.max(0, Math.min(255, Number(n))).toString(16).padStart(2, '0'))
+      .join('')
+  );
+};
+
+export const BRAND_COLOR_SWATCHES = [
+  '#2a2437',
+  '#ff7a59',
+  '#fdebd8',
+  '#fff7ed',
+  '#ffffff',
+  '#dcf3ee',
+  '#0f6b60',
+  '#b8400f',
+];
 
 export const POST_TEMPLATES: PostTemplateDef[] = [
   {
@@ -46,6 +75,19 @@ export const POST_TEMPLATES: PostTemplateDef[] = [
       { key: 'description', label: 'Descripción', type: 'textarea', placeholder: 'Resumen breve o propuesta de valor...' },
       { key: 'ctaLabel', label: 'Texto del botón', type: 'text', placeholder: 'Explorar contenido →' },
       { key: 'ctaUrl', label: 'Enlace del botón (URL)', type: 'url', placeholder: '#inicio o https://...' },
+      { key: 'bgColor', label: 'Color de fondo', type: 'color' },
+      { key: 'accentColor', label: 'Color del botón', type: 'color' },
+      {
+        key: 'titleSize',
+        label: 'Tamaño del título',
+        type: 'select',
+        options: [
+          { value: '1.5rem', label: 'Mediano (1.5rem)' },
+          { value: '1.85rem', label: 'Normal (1.85rem)' },
+          { value: '2.25rem', label: 'Grande (2.25rem)' },
+          { value: '2.65rem', label: 'Extra grande (2.65rem)' },
+        ],
+      },
     ],
     defaults: {
       badge: 'Guía destacada',
@@ -53,19 +95,30 @@ export const POST_TEMPLATES: PostTemplateDef[] = [
       description: 'Resumen breve o propuesta de valor para atrapar al lector desde el primer vistazo.',
       ctaLabel: 'Explorar contenido →',
       ctaUrl: '#inicio',
+      bgColor: '#2a2437',
+      accentColor: '#ff7a59',
+      titleSize: '1.85rem',
     },
-    render: (v) => `<div class="tpl-hero">
-  <span class="tpl-hero-badge">${esc(v.badge)}</span>
-  <h2>${esc(v.title)}</h2>
+    render: (v) => {
+      const bg = esc(v.bgColor || '#2a2437');
+      const accent = esc(v.accentColor || '#ff7a59');
+      const tSize = esc(v.titleSize || '1.85rem');
+      return `<div class="tpl-hero" style="background: ${bg}; border-color: ${accent};">
+  <span class="tpl-hero-badge" style="color: ${accent}; border-color: ${accent};">${esc(v.badge)}</span>
+  <h2 style="font-size: ${tSize};">${esc(v.title)}</h2>
   <p>${esc(v.description)}</p>
-  <a class="tpl-hero-cta" href="${esc(v.ctaUrl || '#')}">${esc(v.ctaLabel)}</a>
-</div>`,
+  <a class="tpl-hero-cta" style="background: ${accent};" href="${esc(v.ctaUrl || '#')}">${esc(v.ctaLabel)}</a>
+</div>`;
+    },
     extract: (el) => ({
       badge: txt(el.querySelector('.tpl-hero-badge')),
       title: txt(el.querySelector('h2')),
       description: txt(el.querySelector('p')),
       ctaLabel: txt(el.querySelector('.tpl-hero-cta')),
       ctaUrl: attr(el.querySelector('.tpl-hero-cta'), 'href'),
+      bgColor: toHex(sty(el, 'backgroundColor'), '#2a2437'),
+      accentColor: toHex(sty(el.querySelector('.tpl-hero-cta'), 'backgroundColor'), '#ff7a59'),
+      titleSize: sty(el.querySelector('h2'), 'fontSize') || '1.85rem',
     }),
   },
   {
@@ -77,25 +130,45 @@ export const POST_TEMPLATES: PostTemplateDef[] = [
     fields: [
       { key: 'leftTitle', label: 'Título columna izquierda', type: 'text' },
       { key: 'leftText', label: 'Texto columna izquierda', type: 'textarea' },
-      { key: 'rightTitle', label: 'Título columna derecha (acentuada)', type: 'text' },
+      { key: 'rightTitle', label: 'Título columna derecha', type: 'text' },
       { key: 'rightText', label: 'Texto columna derecha', type: 'textarea' },
+      { key: 'leftBg', label: 'Fondo columna izquierda', type: 'color' },
+      { key: 'rightBg', label: 'Fondo columna derecha', type: 'color' },
+      {
+        key: 'titleSize',
+        label: 'Tamaño de títulos',
+        type: 'select',
+        options: [
+          { value: '1.1rem', label: 'Pequeño (1.1rem)' },
+          { value: '1.25rem', label: 'Normal (1.25rem)' },
+          { value: '1.5rem', label: 'Grande (1.5rem)' },
+        ],
+      },
     ],
     defaults: {
       leftTitle: 'Ventajas / Opción A',
       leftText: 'Describe aquí el primer bloque, sus puntos fuertes o características clave.',
       rightTitle: 'Consideraciones / Opción B',
       rightText: 'Describe aquí el segundo bloque para contrastar o complementar la idea.',
+      leftBg: '#ffffff',
+      rightBg: '#fdebd8',
+      titleSize: '1.25rem',
     },
-    render: (v) => `<div class="tpl-two-col">
-  <div class="tpl-col-card">
-    <h3>${esc(v.leftTitle)}</h3>
+    render: (v) => {
+      const lBg = esc(v.leftBg || '#ffffff');
+      const rBg = esc(v.rightBg || '#fdebd8');
+      const tSize = esc(v.titleSize || '1.25rem');
+      return `<div class="tpl-two-col">
+  <div class="tpl-col-card" style="background: ${lBg};">
+    <h3 style="font-size: ${tSize};">${esc(v.leftTitle)}</h3>
     <p>${esc(v.leftText)}</p>
   </div>
-  <div class="tpl-col-card tpl-col-card--accent">
-    <h3>${esc(v.rightTitle)}</h3>
+  <div class="tpl-col-card tpl-col-card--accent" style="background: ${rBg};">
+    <h3 style="font-size: ${tSize};">${esc(v.rightTitle)}</h3>
     <p>${esc(v.rightText)}</p>
   </div>
-</div>`,
+</div>`;
+    },
     extract: (el) => {
       const cards = el.querySelectorAll('.tpl-col-card');
       return {
@@ -103,6 +176,9 @@ export const POST_TEMPLATES: PostTemplateDef[] = [
         leftText: txt(cards[0]?.querySelector('p') || null),
         rightTitle: txt(cards[1]?.querySelector('h3') || null),
         rightText: txt(cards[1]?.querySelector('p') || null),
+        leftBg: toHex(sty(cards[0] || null, 'backgroundColor'), '#ffffff'),
+        rightBg: toHex(sty(cards[1] || null, 'backgroundColor'), '#fdebd8'),
+        titleSize: sty(cards[0]?.querySelector('h3') || null, 'fontSize') || '1.25rem',
       };
     },
   },
@@ -119,6 +195,17 @@ export const POST_TEMPLATES: PostTemplateDef[] = [
       { key: 'l2', label: 'Etiqueta 2', type: 'text', placeholder: 'Velocidad de carga' },
       { key: 'v3', label: 'Cifra 3', type: 'text', placeholder: '99.9%' },
       { key: 'l3', label: 'Etiqueta 3', type: 'text', placeholder: 'Disponibilidad' },
+      { key: 'accentColor', label: 'Color de acento superior', type: 'color' },
+      {
+        key: 'valueSize',
+        label: 'Tamaño de cifras',
+        type: 'select',
+        options: [
+          { value: '1.6rem', label: 'Mediano (1.6rem)' },
+          { value: '2rem', label: 'Normal (2rem)' },
+          { value: '2.5rem', label: 'Grande (2.5rem)' },
+        ],
+      },
     ],
     defaults: {
       v1: '+140%',
@@ -127,21 +214,27 @@ export const POST_TEMPLATES: PostTemplateDef[] = [
       l2: 'Velocidad de carga',
       v3: '99.9%',
       l3: 'Disponibilidad',
+      accentColor: '#ff7a59',
+      valueSize: '2rem',
     },
-    render: (v) => `<div class="tpl-stats">
-  <div class="tpl-stat-card">
-    <span class="tpl-stat-value">${esc(v.v1)}</span>
+    render: (v) => {
+      const accent = esc(v.accentColor || '#ff7a59');
+      const vSize = esc(v.valueSize || '2rem');
+      return `<div class="tpl-stats">
+  <div class="tpl-stat-card" style="border-top-color: ${accent};">
+    <span class="tpl-stat-value" style="font-size: ${vSize};">${esc(v.v1)}</span>
     <span class="tpl-stat-label">${esc(v.l1)}</span>
   </div>
-  <div class="tpl-stat-card">
-    <span class="tpl-stat-value">${esc(v.v2)}</span>
+  <div class="tpl-stat-card" style="border-top-color: ${accent};">
+    <span class="tpl-stat-value" style="font-size: ${vSize};">${esc(v.v2)}</span>
     <span class="tpl-stat-label">${esc(v.l2)}</span>
   </div>
-  <div class="tpl-stat-card">
-    <span class="tpl-stat-value">${esc(v.v3)}</span>
+  <div class="tpl-stat-card" style="border-top-color: ${accent};">
+    <span class="tpl-stat-value" style="font-size: ${vSize};">${esc(v.v3)}</span>
     <span class="tpl-stat-label">${esc(v.l3)}</span>
   </div>
-</div>`,
+</div>`;
+    },
     extract: (el) => {
       const cards = el.querySelectorAll('.tpl-stat-card');
       return {
@@ -151,6 +244,8 @@ export const POST_TEMPLATES: PostTemplateDef[] = [
         l2: txt(cards[1]?.querySelector('.tpl-stat-label') || null),
         v3: txt(cards[2]?.querySelector('.tpl-stat-value') || null),
         l3: txt(cards[2]?.querySelector('.tpl-stat-label') || null),
+        accentColor: toHex(sty(cards[0] || null, 'borderTopColor'), '#ff7a59'),
+        valueSize: sty(cards[0]?.querySelector('.tpl-stat-value') || null, 'fontSize') || '2rem',
       };
     },
   },
@@ -163,18 +258,41 @@ export const POST_TEMPLATES: PostTemplateDef[] = [
     fields: [
       { key: 'title', label: 'Título del aviso', type: 'text', placeholder: '💡 Consejo clave' },
       { key: 'body', label: 'Mensaje', type: 'textarea', placeholder: 'Escribe aquí una recomendación importante...' },
+      { key: 'bgColor', label: 'Color de fondo', type: 'color' },
+      { key: 'accentColor', label: 'Color de borde y título', type: 'color' },
+      {
+        key: 'textSize',
+        label: 'Tamaño de letra',
+        type: 'select',
+        options: [
+          { value: '0.95rem', label: 'Pequeño (0.95rem)' },
+          { value: '1.05rem', label: 'Normal (1.05rem)' },
+          { value: '1.2rem', label: 'Grande (1.2rem)' },
+        ],
+      },
     ],
     defaults: {
       title: '💡 Consejo clave',
       body: 'Escribe aquí una recomendación importante, advertencia o dato que no deba pasar desapercibido.',
+      bgColor: '#dcf3ee',
+      accentColor: '#0f6b60',
+      textSize: '1.05rem',
     },
-    render: (v) => `<div class="tpl-callout">
-  <div class="tpl-callout-title">${esc(v.title)}</div>
-  <p>${esc(v.body)}</p>
-</div>`,
+    render: (v) => {
+      const bg = esc(v.bgColor || '#dcf3ee');
+      const accent = esc(v.accentColor || '#0f6b60');
+      const tSize = esc(v.textSize || '1.05rem');
+      return `<div class="tpl-callout" style="background: ${bg}; border-left-color: ${accent};">
+  <div class="tpl-callout-title" style="color: ${accent};">${esc(v.title)}</div>
+  <p style="font-size: ${tSize};">${esc(v.body)}</p>
+</div>`;
+    },
     extract: (el) => ({
       title: txt(el.querySelector('.tpl-callout-title')),
       body: txt(el.querySelector('p')),
+      bgColor: toHex(sty(el, 'backgroundColor'), '#dcf3ee'),
+      accentColor: toHex(sty(el, 'borderLeftColor'), '#0f6b60'),
+      textSize: sty(el.querySelector('p'), 'fontSize') || '1.05rem',
     }),
   },
   {
@@ -190,6 +308,16 @@ export const POST_TEMPLATES: PostTemplateDef[] = [
       { key: 's2Text', label: 'Paso 2 · Descripción', type: 'textarea' },
       { key: 's3Title', label: 'Paso 3 · Título', type: 'text' },
       { key: 's3Text', label: 'Paso 3 · Descripción', type: 'textarea' },
+      { key: 'accentColor', label: 'Color de círculos numerados', type: 'color' },
+      {
+        key: 'titleSize',
+        label: 'Tamaño de títulos',
+        type: 'select',
+        options: [
+          { value: '1rem', label: 'Normal (1rem)' },
+          { value: '1.2rem', label: 'Grande (1.2rem)' },
+        ],
+      },
     ],
     defaults: {
       s1Title: 'Primer paso del proceso',
@@ -198,30 +326,36 @@ export const POST_TEMPLATES: PostTemplateDef[] = [
       s2Text: 'Detalla la configuración o acción intermedia necesaria.',
       s3Title: 'Resultado final',
       s3Text: 'Cierra con la verificación o beneficio obtenido al completar los pasos.',
+      accentColor: '#ff7a59',
+      titleSize: '1rem',
     },
-    render: (v) => `<div class="tpl-timeline">
+    render: (v) => {
+      const accent = esc(v.accentColor || '#ff7a59');
+      const tSize = esc(v.titleSize || '1rem');
+      return `<div class="tpl-timeline">
   <div class="tpl-step">
-    <span class="tpl-step-num">1</span>
+    <span class="tpl-step-num" style="background: ${accent};">1</span>
     <div class="tpl-step-body">
-      <h4>${esc(v.s1Title)}</h4>
+      <h4 style="font-size: ${tSize};">${esc(v.s1Title)}</h4>
       <p>${esc(v.s1Text)}</p>
     </div>
   </div>
   <div class="tpl-step">
-    <span class="tpl-step-num">2</span>
+    <span class="tpl-step-num" style="background: ${accent};">2</span>
     <div class="tpl-step-body">
-      <h4>${esc(v.s2Title)}</h4>
+      <h4 style="font-size: ${tSize};">${esc(v.s2Title)}</h4>
       <p>${esc(v.s2Text)}</p>
     </div>
   </div>
   <div class="tpl-step">
-    <span class="tpl-step-num">3</span>
+    <span class="tpl-step-num" style="background: ${accent};">3</span>
     <div class="tpl-step-body">
-      <h4>${esc(v.s3Title)}</h4>
+      <h4 style="font-size: ${tSize};">${esc(v.s3Title)}</h4>
       <p>${esc(v.s3Text)}</p>
     </div>
   </div>
-</div>`,
+</div>`;
+    },
     extract: (el) => {
       const steps = el.querySelectorAll('.tpl-step');
       return {
@@ -231,6 +365,8 @@ export const POST_TEMPLATES: PostTemplateDef[] = [
         s2Text: txt(steps[1]?.querySelector('p') || null),
         s3Title: txt(steps[2]?.querySelector('h4') || null),
         s3Text: txt(steps[2]?.querySelector('p') || null),
+        accentColor: toHex(sty(steps[0]?.querySelector('.tpl-step-num') || null, 'backgroundColor'), '#ff7a59'),
+        titleSize: sty(steps[0]?.querySelector('h4') || null, 'fontSize') || '1rem',
       };
     },
   },
@@ -243,56 +379,135 @@ export const POST_TEMPLATES: PostTemplateDef[] = [
     fields: [
       { key: 'quote', label: 'Texto de la cita', type: 'textarea' },
       { key: 'author', label: 'Autor o fuente', type: 'text' },
+      { key: 'bgColor', label: 'Color de fondo', type: 'color' },
+      { key: 'accentColor', label: 'Color de comillas', type: 'color' },
+      {
+        key: 'textSize',
+        label: 'Tamaño de la cita',
+        type: 'select',
+        options: [
+          { value: '1.1rem', label: 'Normal (1.1rem)' },
+          { value: '1.35rem', label: 'Grande (1.35rem)' },
+          { value: '1.6rem', label: 'Extra grande (1.6rem)' },
+        ],
+      },
     ],
     defaults: {
       quote: 'Los buenos datos no solo responden preguntas: cambian la forma en que tomamos decisiones todos los días.',
       author: '— Equipo AnData',
+      bgColor: '#fdebd8',
+      accentColor: '#ff7a59',
+      textSize: '1.2rem',
     },
-    render: (v) => `<div class="tpl-quote-card">
-  <span class="tpl-quote-mark">“</span>
-  <p class="tpl-quote-text">${esc(v.quote)}</p>
+    render: (v) => {
+      const bg = esc(v.bgColor || '#fdebd8');
+      const accent = esc(v.accentColor || '#ff7a59');
+      const tSize = esc(v.textSize || '1.2rem');
+      return `<div class="tpl-quote-card" style="background: ${bg};">
+  <span class="tpl-quote-mark" style="color: ${accent};">“</span>
+  <p class="tpl-quote-text" style="font-size: ${tSize};">${esc(v.quote)}</p>
   <div class="tpl-quote-author">${esc(v.author)}</div>
-</div>`,
+</div>`;
+    },
     extract: (el) => ({
       quote: txt(el.querySelector('.tpl-quote-text')),
       author: txt(el.querySelector('.tpl-quote-author')),
+      bgColor: toHex(sty(el, 'backgroundColor'), '#fdebd8'),
+      accentColor: toHex(sty(el.querySelector('.tpl-quote-mark'), 'color'), '#ff7a59'),
+      textSize: sty(el.querySelector('.tpl-quote-text'), 'fontSize') || '1.2rem',
     }),
   },
   {
     id: 'media-split',
     name: 'Imagen + Texto (Split)',
-    description: 'Tarjeta dividida con imagen a la izquierda y texto a la derecha.',
+    description: 'Tarjeta dividida con imagen y texto; puedes elegir la posición de la imagen.',
     badge: 'Media',
     selector: '.tpl-media-split',
     fields: [
       { key: 'imageUrl', label: 'URL de la imagen', type: 'url', placeholder: 'https://...' },
       { key: 'imageAlt', label: 'Descripción de la imagen', type: 'text' },
+      {
+        key: 'imagePosition',
+        label: 'Posición de la imagen',
+        type: 'select',
+        options: [
+          { value: 'left', label: 'Izquierda' },
+          { value: 'right', label: 'Derecha' },
+          { value: 'top', label: 'Arriba (ancho completo)' },
+        ],
+      },
+      {
+        key: 'imageFit',
+        label: 'Encuadre de imagen',
+        type: 'select',
+        options: [
+          { value: 'cover', label: 'Cubrir recuadro (recortar)' },
+          { value: 'contain', label: 'Mostrar completa (sin recorte)' },
+        ],
+      },
       { key: 'tag', label: 'Etiqueta superior', type: 'text' },
       { key: 'title', label: 'Título del bloque', type: 'text' },
       { key: 'text', label: 'Descripción', type: 'textarea' },
+      { key: 'bgColor', label: 'Color de fondo', type: 'color' },
+      {
+        key: 'titleSize',
+        label: 'Tamaño del título',
+        type: 'select',
+        options: [
+          { value: '1.15rem', label: 'Normal (1.15rem)' },
+          { value: '1.45rem', label: 'Grande (1.45rem)' },
+        ],
+      },
     ],
     defaults: {
       imageUrl: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&q=80',
       imageAlt: 'Visualización de datos',
+      imagePosition: 'left',
+      imageFit: 'cover',
       tag: 'Caso práctico',
       title: 'Título del bloque visual',
       text: 'Combina una captura o fotografía con una explicación clara y estructurada sin romper el flujo del artículo.',
+      bgColor: '#ffffff',
+      titleSize: '1.15rem',
     },
-    render: (v) => `<div class="tpl-media-split">
-  <img src="${esc(v.imageUrl)}" alt="${esc(v.imageAlt)}" />
-  <div class="tpl-media-content">
+    render: (v) => {
+      const pos = v.imagePosition || 'left';
+      const fit = esc(v.imageFit || 'cover');
+      const bg = esc(v.bgColor || '#ffffff');
+      const tSize = esc(v.titleSize || '1.15rem');
+      const layoutStyle =
+        pos === 'top'
+          ? `background: ${bg}; display: flex; flex-direction: column;`
+          : pos === 'right'
+          ? `background: ${bg}; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));`
+          : `background: ${bg};`;
+      const imgOrder = pos === 'right' ? 'order: 2;' : '';
+      const contentOrder = pos === 'right' ? 'order: 1;' : '';
+      const imgHtml = `<img src="${esc(v.imageUrl)}" alt="${esc(v.imageAlt)}" style="object-fit: ${fit}; ${imgOrder}" />`;
+      const contentHtml = `<div class="tpl-media-content" style="${contentOrder}">
     <span class="tpl-media-tag">${esc(v.tag)}</span>
-    <h3>${esc(v.title)}</h3>
+    <h3 style="font-size: ${tSize};">${esc(v.title)}</h3>
     <p>${esc(v.text)}</p>
-  </div>
-</div>`,
-    extract: (el) => ({
-      imageUrl: attr(el.querySelector('img'), 'src'),
-      imageAlt: attr(el.querySelector('img'), 'alt'),
-      tag: txt(el.querySelector('.tpl-media-tag')),
-      title: txt(el.querySelector('h3')),
-      text: txt(el.querySelector('p')),
-    }),
+  </div>`;
+      return `<div class="tpl-media-split" data-img-pos="${esc(pos)}" style="${layoutStyle}">
+  ${imgHtml}
+  ${contentHtml}
+</div>`;
+    },
+    extract: (el) => {
+      const img = el.querySelector('img');
+      return {
+        imageUrl: attr(img, 'src'),
+        imageAlt: attr(img, 'alt'),
+        imagePosition: attr(el, 'data-img-pos') || 'left',
+        imageFit: sty(img, 'objectFit') || 'cover',
+        tag: txt(el.querySelector('.tpl-media-tag')),
+        title: txt(el.querySelector('h3')),
+        text: txt(el.querySelector('p')),
+        bgColor: toHex(sty(el, 'backgroundColor'), '#ffffff'),
+        titleSize: sty(el.querySelector('h3'), 'fontSize') || '1.15rem',
+      };
+    },
   },
   {
     id: 'cta',
@@ -305,25 +520,47 @@ export const POST_TEMPLATES: PostTemplateDef[] = [
       { key: 'description', label: 'Texto de apoyo', type: 'textarea' },
       { key: 'btnLabel', label: 'Texto del botón', type: 'text' },
       { key: 'btnUrl', label: 'Enlace del botón (URL)', type: 'url' },
+      { key: 'bgColor', label: 'Color de fondo', type: 'color' },
+      { key: 'accentColor', label: 'Color de borde y botón', type: 'color' },
+      {
+        key: 'titleSize',
+        label: 'Tamaño del título',
+        type: 'select',
+        options: [
+          { value: '1.2rem', label: 'Normal (1.2rem)' },
+          { value: '1.5rem', label: 'Grande (1.5rem)' },
+        ],
+      },
     ],
     defaults: {
       title: '¿Listo para llevar esto a producción?',
       description: 'Descarga la guía completa o explora más recursos en nuestro portafolio.',
       btnLabel: 'Ver más →',
       btnUrl: 'https://ejemplo.com',
+      bgColor: '#fdebd8',
+      accentColor: '#ff7a59',
+      titleSize: '1.2rem',
     },
-    render: (v) => `<div class="tpl-cta-box">
+    render: (v) => {
+      const bg = esc(v.bgColor || '#fdebd8');
+      const accent = esc(v.accentColor || '#ff7a59');
+      const tSize = esc(v.titleSize || '1.2rem');
+      return `<div class="tpl-cta-box" style="background: ${bg}; border-color: ${accent};">
   <div class="tpl-cta-copy">
-    <h3>${esc(v.title)}</h3>
+    <h3 style="font-size: ${tSize};">${esc(v.title)}</h3>
     <p>${esc(v.description)}</p>
   </div>
-  <a class="tpl-cta-btn" href="${esc(v.btnUrl || '#')}">${esc(v.btnLabel)}</a>
-</div>`,
+  <a class="tpl-cta-btn" style="background: ${accent}; color: #2a2437;" href="${esc(v.btnUrl || '#')}">${esc(v.btnLabel)}</a>
+</div>`;
+    },
     extract: (el) => ({
       title: txt(el.querySelector('h3')),
       description: txt(el.querySelector('p')),
       btnLabel: txt(el.querySelector('.tpl-cta-btn')),
       btnUrl: attr(el.querySelector('.tpl-cta-btn'), 'href'),
+      bgColor: toHex(sty(el, 'backgroundColor'), '#fdebd8'),
+      accentColor: toHex(sty(el, 'borderColor'), '#ff7a59'),
+      titleSize: sty(el.querySelector('h3'), 'fontSize') || '1.2rem',
     }),
   },
 ];
@@ -420,6 +657,10 @@ function inlineToMd(node: Node): string {
   if (tag === 'img') {
     const src = el.getAttribute('src') || '';
     const alt = el.getAttribute('alt') || 'imagen';
+    const style = el.getAttribute('style') || '';
+    if (style) {
+      return `<img src="${esc(src)}" alt="${esc(alt)}" style="${esc(style)}" />`;
+    }
     return `![${alt}](${src})`;
   }
   const inner = Array.from(el.childNodes).map(inlineToMd).join('');

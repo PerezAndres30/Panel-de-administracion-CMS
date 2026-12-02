@@ -22,6 +22,7 @@ import {
 import { marked } from 'marked';
 import {
   ANY_ELEMENT_SELECTOR,
+  BRAND_COLOR_SWATCHES,
   domToMarkdown,
   EDITABLE_TEXT_SELECTOR,
   FULL_TEMPLATES,
@@ -31,6 +32,7 @@ import {
   splitMarkdownIntoFormBlocks,
   type FormBlock,
   type PostTemplateDef,
+  type TemplateField,
 } from './postTemplates';
 
 interface Props {
@@ -70,6 +72,8 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
   const [imageModalOpen, setImageModalOpen] = useState(false);
   const [modalImageUrl, setModalImageUrl] = useState('');
   const [modalImageAlt, setModalImageAlt] = useState('');
+  const [modalImagePos, setModalImagePos] = useState<'center' | 'left' | 'right'>('center');
+  const [modalImageSize, setModalImageSize] = useState<'100%' | '70%' | '45%'>('100%');
   const [templateMenuOpen, setTemplateMenuOpen] = useState(false);
   const [fullTemplateMenuOpen, setFullTemplateMenuOpen] = useState(false);
   const [activeFormats, setActiveFormats] = useState({
@@ -197,6 +201,8 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
         if (match) {
           document.execCommand('insertHTML', false, `<img src="${match[2]}" alt="${match[1]}" /><p><br></p>`);
         }
+      } else if (placeholder.trim().startsWith('<img ')) {
+        document.execCommand('insertHTML', false, `${placeholder.trim()}<p><br></p>`);
       }
       syncFromPreview();
       refreshActiveFormats();
@@ -1410,54 +1416,18 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
                               {blk.kind === 'element' ? (
                                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '0.75rem' }}>
                                   {blk.template.fields.map((field) => (
-                                    <div key={field.key} style={{ gridColumn: field.type === 'textarea' ? '1 / -1' : undefined }}>
+                                    <div key={field.key} style={{ gridColumn: field.type === 'textarea' || field.type === 'color' ? '1 / -1' : undefined }}>
                                       <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#5e566e', marginBottom: '0.3rem' }}>
                                         {field.label}
                                       </label>
-                                      {field.type === 'textarea' ? (
-                                        <textarea
-                                          rows={2}
-                                          value={blk.values[field.key] ?? ''}
-                                          onChange={(e) => {
-                                            const next = [...formBlocks];
-                                            next[idx] = { ...blk, values: { ...blk.values, [field.key]: e.target.value } };
-                                            updateBlocks(next);
-                                          }}
-                                          style={{
-                                            width: '100%',
-                                            padding: '0.55rem 0.75rem',
-                                            borderRadius: '0.55rem',
-                                            background: '#fff7ed',
-                                            border: '1px solid #f0dcc8',
-                                            color: '#2a2437',
-                                            fontSize: '0.88rem',
-                                            fontFamily: 'inherit',
-                                            outline: 'none',
-                                            resize: 'vertical',
-                                            boxSizing: 'border-box',
-                                          }}
-                                        />
-                                      ) : (
-                                        <input
-                                          type="text"
-                                          value={blk.values[field.key] ?? ''}
-                                          onChange={(e) => {
-                                            const next = [...formBlocks];
-                                            next[idx] = { ...blk, values: { ...blk.values, [field.key]: e.target.value } };
-                                            updateBlocks(next);
-                                          }}
-                                          style={{
-                                            width: '100%',
-                                            padding: '0.55rem 0.75rem',
-                                            borderRadius: '0.55rem',
-                                            background: '#fff7ed',
-                                            border: '1px solid #f0dcc8',
-                                            color: '#2a2437',
-                                            fontSize: '0.88rem',
-                                            outline: 'none',
-                                            boxSizing: 'border-box',
-                                          }}
-                                        />
+                                      {renderTemplateFieldControl(
+                                        field,
+                                        blk.values[field.key] ?? blk.template.defaults[field.key] ?? '',
+                                        (val) => {
+                                          const next = [...formBlocks];
+                                          next[idx] = { ...blk, values: { ...blk.values, [field.key]: val } };
+                                          updateBlocks(next);
+                                        }
                                       )}
                                     </div>
                                   ))}
@@ -2126,7 +2096,7 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
                 />
               </div>
 
-              <div>
+              <div style={{ marginBottom: '0.75rem' }}>
                 <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: '#5e566e', marginBottom: '0.3rem' }}>
                   Texto alternativo (Alt text)
                 </label>
@@ -2147,6 +2117,56 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
                     outline: 'none',
                   }}
                 />
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: '#5e566e', marginBottom: '0.3rem' }}>
+                    Posición de la imagen
+                  </label>
+                  <select
+                    value={modalImagePos}
+                    onChange={(e) => setModalImagePos(e.target.value as 'center' | 'left' | 'right')}
+                    style={{
+                      width: '100%',
+                      padding: '0.55rem',
+                      borderRadius: '0.55rem',
+                      background: '#fff7ed',
+                      border: '1px solid #f0dcc8',
+                      color: '#2a2437',
+                      fontSize: '0.85rem',
+                      outline: 'none',
+                    }}
+                  >
+                    <option value="center">Centrada</option>
+                    <option value="left">Izquierda</option>
+                    <option value="right">Derecha</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: '#5e566e', marginBottom: '0.3rem' }}>
+                    Tamaño de la imagen
+                  </label>
+                  <select
+                    value={modalImageSize}
+                    onChange={(e) => setModalImageSize(e.target.value as '100%' | '70%' | '45%')}
+                    style={{
+                      width: '100%',
+                      padding: '0.55rem',
+                      borderRadius: '0.55rem',
+                      background: '#fff7ed',
+                      border: '1px solid #f0dcc8',
+                      color: '#2a2437',
+                      fontSize: '0.85rem',
+                      outline: 'none',
+                    }}
+                  >
+                    <option value="100%">Ancho completo (100%)</option>
+                    <option value="70%">Mediano (70%)</option>
+                    <option value="45%">Pequeño (45%)</option>
+                  </select>
+                </div>
               </div>
             </div>
 
@@ -2172,7 +2192,18 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
                 disabled={!modalImageUrl.trim()}
                 onClick={() => {
                   if (modalImageUrl.trim()) {
-                    const tag = `\n![${modalImageAlt.trim() || 'imagen'}](${modalImageUrl.trim()})\n`;
+                    const alt = (modalImageAlt.trim() || 'imagen').replace(/"/g, '&quot;');
+                    const url = modalImageUrl.trim().replace(/"/g, '&quot;');
+                    const margin =
+                      modalImagePos === 'center'
+                        ? '1.5rem auto'
+                        : modalImagePos === 'left'
+                        ? '1.5rem auto 1.5rem 0'
+                        : '1.5rem 0 1.5rem auto';
+                    const tag =
+                      modalImagePos === 'center' && modalImageSize === '100%'
+                        ? `\n![${alt}](${url})\n`
+                        : `\n<img src="${url}" alt="${alt}" style="width: ${modalImageSize}; display: block; margin: ${margin};" />\n`;
                     insertFormatting('', '', tag);
                     setModalImageUrl('');
                     setModalImageAlt('');
@@ -2268,52 +2299,13 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
                   >
                     {field.label}
                   </label>
-                  {field.type === 'textarea' ? (
-                    <textarea
-                      rows={3}
-                      placeholder={field.placeholder}
-                      value={editingTemplate.values[field.key] ?? ''}
-                      onChange={(e) =>
-                        setEditingTemplate((prev) =>
-                          prev ? { ...prev, values: { ...prev.values, [field.key]: e.target.value } } : null
-                        )
-                      }
-                      style={{
-                        width: '100%',
-                        padding: '0.6rem 0.8rem',
-                        borderRadius: '0.6rem',
-                        background: '#fff7ed',
-                        border: '1px solid #f0dcc8',
-                        color: '#2a2437',
-                        fontSize: '0.9rem',
-                        fontFamily: 'inherit',
-                        outline: 'none',
-                        resize: 'vertical',
-                        boxSizing: 'border-box',
-                      }}
-                    />
-                  ) : (
-                    <input
-                      type="text"
-                      placeholder={field.placeholder}
-                      value={editingTemplate.values[field.key] ?? ''}
-                      onChange={(e) =>
-                        setEditingTemplate((prev) =>
-                          prev ? { ...prev, values: { ...prev.values, [field.key]: e.target.value } } : null
-                        )
-                      }
-                      style={{
-                        width: '100%',
-                        padding: '0.6rem 0.8rem',
-                        borderRadius: '0.6rem',
-                        background: '#fff7ed',
-                        border: '1px solid #f0dcc8',
-                        color: '#2a2437',
-                        fontSize: '0.9rem',
-                        outline: 'none',
-                        boxSizing: 'border-box',
-                      }}
-                    />
+                  {renderTemplateFieldControl(
+                    field,
+                    editingTemplate.values[field.key] ?? editingTemplate.template.defaults[field.key] ?? '',
+                    (val) =>
+                      setEditingTemplate((prev) =>
+                        prev ? { ...prev, values: { ...prev.values, [field.key]: val } } : null
+                      )
                   )}
                 </div>
               ))}
@@ -2389,6 +2381,122 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
         </div>
       )}
     </div>
+  );
+};
+
+const renderTemplateFieldControl = (
+  field: TemplateField,
+  value: string,
+  onChange: (val: string) => void
+) => {
+  if (field.type === 'color') {
+    return (
+      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+        <input
+          type="color"
+          value={/^#[0-9a-f]{6}$/i.test(value) ? value : '#2a2437'}
+          onChange={(e) => onChange(e.target.value)}
+          style={{
+            width: '38px',
+            height: '34px',
+            padding: '2px',
+            borderRadius: '0.45rem',
+            border: '1px solid #f0dcc8',
+            background: '#ffffff',
+            cursor: 'pointer',
+          }}
+        />
+        <div style={{ display: 'flex', gap: '0.3rem', flexWrap: 'wrap' }}>
+          {BRAND_COLOR_SWATCHES.map((swatch) => (
+            <button
+              key={swatch}
+              type="button"
+              onClick={() => onChange(swatch)}
+              title={swatch}
+              style={{
+                width: '22px',
+                height: '22px',
+                borderRadius: '9999px',
+                background: swatch,
+                border: value.toLowerCase() === swatch.toLowerCase() ? '2px solid #ff7a59' : '1px solid #d9c5b4',
+                cursor: 'pointer',
+                padding: 0,
+              }}
+            />
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (field.type === 'select') {
+    return (
+      <select
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        style={{
+          width: '100%',
+          padding: '0.55rem 0.75rem',
+          borderRadius: '0.55rem',
+          background: '#fff7ed',
+          border: '1px solid #f0dcc8',
+          color: '#2a2437',
+          fontSize: '0.88rem',
+          outline: 'none',
+          boxSizing: 'border-box',
+        }}
+      >
+        {(field.options || []).map((opt) => (
+          <option key={opt.value} value={opt.value}>
+            {opt.label}
+          </option>
+        ))}
+      </select>
+    );
+  }
+
+  if (field.type === 'textarea') {
+    return (
+      <textarea
+        rows={3}
+        placeholder={field.placeholder}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        style={{
+          width: '100%',
+          padding: '0.55rem 0.75rem',
+          borderRadius: '0.55rem',
+          background: '#fff7ed',
+          border: '1px solid #f0dcc8',
+          color: '#2a2437',
+          fontSize: '0.88rem',
+          fontFamily: 'inherit',
+          outline: 'none',
+          resize: 'vertical',
+          boxSizing: 'border-box',
+        }}
+      />
+    );
+  }
+
+  return (
+    <input
+      type="text"
+      placeholder={field.placeholder}
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      style={{
+        width: '100%',
+        padding: '0.55rem 0.75rem',
+        borderRadius: '0.55rem',
+        background: '#fff7ed',
+        border: '1px solid #f0dcc8',
+        color: '#2a2437',
+        fontSize: '0.88rem',
+        outline: 'none',
+        boxSizing: 'border-box',
+      }}
+    />
   );
 };
 
