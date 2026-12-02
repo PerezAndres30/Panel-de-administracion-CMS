@@ -81,6 +81,7 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
     h2: false,
     list: false,
   });
+  const [focusedFormBlockIdx, setFocusedFormBlockIdx] = useState<number | null>(null);
   const [editingTemplate, setEditingTemplate] = useState<{
     template: PostTemplateDef;
     values: Record<string, string>;
@@ -1420,8 +1421,9 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
                               ) : (
                                 <textarea
                                   rows={Math.max(4, blk.text.split('\n').length + 1)}
-                                  placeholder="Escribe aquí tu contenido... (presiona Enter para seguir escribiendo abajo)"
+                                  placeholder="Escribe aquí..."
                                   value={blk.text}
+                                  onFocus={() => setFocusedFormBlockIdx(idx)}
                                   onChange={(e) => {
                                     const next = [...formBlocks];
                                     next[idx] = { kind: 'text', text: e.target.value };
@@ -1449,7 +1451,16 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
                           <div style={{ display: 'flex', justifyContent: 'center', paddingTop: '0.25rem' }}>
                             <button
                               type="button"
-                              onClick={() => updateBlocks([...formBlocks, { kind: 'text', text: 'Nuevo párrafo...' }])}
+                              onClick={() => {
+                                const insertAt =
+                                  focusedFormBlockIdx !== null && focusedFormBlockIdx < formBlocks.length
+                                    ? focusedFormBlockIdx + 1
+                                    : formBlocks.length;
+                                const next = [...formBlocks];
+                                next.splice(insertAt, 0, { kind: 'text', text: '' });
+                                updateBlocks(next);
+                                setFocusedFormBlockIdx(insertAt);
+                              }}
                               style={{
                                 background: '#ffffff',
                                 border: '1px solid #f0dcc8',

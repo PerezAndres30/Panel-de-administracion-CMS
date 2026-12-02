@@ -74,7 +74,6 @@ export const POST_TEMPLATES: PostTemplateDef[] = [
       { key: 'title', label: 'Título principal', type: 'text', placeholder: 'Título impactante de la sección' },
       { key: 'description', label: 'Descripción', type: 'textarea', placeholder: 'Resumen breve o propuesta de valor...' },
       { key: 'ctaLabel', label: 'Texto del botón', type: 'text', placeholder: 'Explorar contenido →' },
-      { key: 'ctaUrl', label: 'Enlace del botón (URL)', type: 'url', placeholder: '#inicio o https://...' },
       { key: 'bgColor', label: 'Color de fondo', type: 'color' },
       { key: 'accentColor', label: 'Color del botón', type: 'color' },
       {
@@ -519,7 +518,6 @@ export const POST_TEMPLATES: PostTemplateDef[] = [
       { key: 'title', label: 'Título del llamado a la acción', type: 'text' },
       { key: 'description', label: 'Texto de apoyo', type: 'textarea' },
       { key: 'btnLabel', label: 'Texto del botón', type: 'text' },
-      { key: 'btnUrl', label: 'Enlace del botón (URL)', type: 'url' },
       { key: 'bgColor', label: 'Color de fondo', type: 'color' },
       { key: 'accentColor', label: 'Color de borde y botón', type: 'color' },
       {
@@ -929,7 +927,9 @@ export function splitMarkdownIntoFormBlocks(markdown: string): FormBlock[] {
 
     const beforeText = markdown.slice(cursor, startIdx).trim();
     if (beforeText) {
-      blocks.push({ kind: 'text', text: beforeText });
+      beforeText.split(/\n+---\n+|\n+---$|^---\n+/).forEach((part) => {
+        blocks.push({ kind: 'text', text: part.trim() });
+      });
     }
 
     const rawHtml = markdown.slice(startIdx, endIdx);
@@ -945,14 +945,26 @@ export function splitMarkdownIntoFormBlocks(markdown: string): FormBlock[] {
 
   const tail = markdown.slice(cursor).trim();
   if (tail) {
-    blocks.push({ kind: 'text', text: tail });
+    tail.split(/\n+---\n+|\n+---$|^---\n+/).forEach((part) => {
+      blocks.push({ kind: 'text', text: part.trim() });
+    });
   }
   return blocks;
 }
 
 export function joinFormBlocksToMarkdown(blocks: FormBlock[]): string {
-  return blocks
-    .map((b) => (b.kind === 'element' ? b.template.render(b.values) : b.text.trim()))
-    .filter(Boolean)
-    .join('\n\n');
+  const out: string[] = [];
+  for (let i = 0; i < blocks.length; i++) {
+    const b = blocks[i];
+    if (b.kind === 'element') {
+      out.push(b.template.render(b.values));
+    } else {
+      const prev = i > 0 ? blocks[i - 1] : null;
+      if (prev && prev.kind === 'text') {
+        out.push('---');
+      }
+      out.push(b.text);
+    }
+  }
+  return out.join('\n\n');
 }
