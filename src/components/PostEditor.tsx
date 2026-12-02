@@ -65,15 +65,14 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
   const [newTagInput, setNewTagInput] = useState('');
   const [isAddingCat, setIsAddingCat] = useState(false);
 
-  // UI state (Visual, Dividido o Edición por formularios)
-  const [viewMode, setViewMode] = useState<'editor' | 'split' | 'preview'>('preview');
+  // UI state (Dividido por defecto: Edición por formularios + Visual)
+  const [viewMode, setViewMode] = useState<'editor' | 'split' | 'preview'>('split');
   const [saving, setSaving] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [imageModalOpen, setImageModalOpen] = useState(false);
   const [modalImageUrl, setModalImageUrl] = useState('');
   const [modalImageAlt, setModalImageAlt] = useState('');
-  const [modalImageSize, setModalImageSize] = useState<'100%' | '70%' | '45%'>('100%');
   const [templateMenuOpen, setTemplateMenuOpen] = useState(false);
   const [fullTemplateMenuOpen, setFullTemplateMenuOpen] = useState(false);
   const [activeFormats, setActiveFormats] = useState({
@@ -1446,6 +1445,25 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
                               )}
                             </div>
                           ))}
+
+                          <div style={{ display: 'flex', justifyContent: 'center', paddingTop: '0.25rem' }}>
+                            <button
+                              type="button"
+                              onClick={() => updateBlocks([...formBlocks, { kind: 'text', text: 'Nuevo párrafo...' }])}
+                              style={{
+                                background: '#ffffff',
+                                border: '1px solid #f0dcc8',
+                                color: '#b8400f',
+                                borderRadius: '0.65rem',
+                                padding: '0.55rem 1.1rem',
+                                fontWeight: 700,
+                                fontSize: '0.84rem',
+                                cursor: 'pointer',
+                              }}
+                            >
+                              + Agregar párrafo
+                            </button>
+                          </div>
                         </>
                       );
                     })()}
@@ -2069,7 +2087,7 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
                 />
               </div>
 
-              <div style={{ marginBottom: '0.75rem' }}>
+              <div>
                 <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: '#5e566e', marginBottom: '0.3rem' }}>
                   Texto alternativo (Alt text)
                 </label>
@@ -2090,30 +2108,6 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
                     outline: 'none',
                   }}
                 />
-              </div>
-
-              <div>
-                <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: '#5e566e', marginBottom: '0.3rem' }}>
-                  Tamaño de la imagen
-                </label>
-                <select
-                  value={modalImageSize}
-                  onChange={(e) => setModalImageSize(e.target.value as '100%' | '70%' | '45%')}
-                  style={{
-                    width: '100%',
-                    padding: '0.55rem',
-                    borderRadius: '0.55rem',
-                    background: '#fff7ed',
-                    border: '1px solid #f0dcc8',
-                    color: '#2a2437',
-                    fontSize: '0.85rem',
-                    outline: 'none',
-                  }}
-                >
-                  <option value="100%">Ancho completo (100%)</option>
-                  <option value="70%">Mediano (70%)</option>
-                  <option value="45%">Pequeño (45%)</option>
-                </select>
               </div>
             </div>
 
@@ -2139,12 +2133,7 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
                 disabled={!modalImageUrl.trim()}
                 onClick={() => {
                   if (modalImageUrl.trim()) {
-                    const alt = (modalImageAlt.trim() || 'imagen').replace(/"/g, '&quot;');
-                    const url = modalImageUrl.trim().replace(/"/g, '&quot;');
-                    const tag =
-                      modalImageSize === '100%'
-                        ? `\n![${alt}](${url})\n`
-                        : `\n<img src="${url}" alt="${alt}" style="width: ${modalImageSize}; display: block; margin: 1.5rem auto;" />\n`;
+                    const tag = `\n![${modalImageAlt.trim() || 'imagen'}](${modalImageUrl.trim()})\n`;
                     insertFormatting('', '', tag);
                     setModalImageUrl('');
                     setModalImageAlt('');
