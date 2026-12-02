@@ -11,7 +11,6 @@ import {
   Upload,
   X,
   Eye,
-  Columns,
   Edit3,
   Plus,
   ArrowLeft,
@@ -26,8 +25,11 @@ import {
   domToMarkdown,
   EDITABLE_TEXT_SELECTOR,
   FULL_TEMPLATES,
+  joinFormBlocksToMarkdown,
   POST_TEMPLATES,
   replaceOrRemoveTemplateOccurrence,
+  splitMarkdownIntoFormBlocks,
+  type FormBlock,
   type PostTemplateDef,
 } from './postTemplates';
 
@@ -60,8 +62,8 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
   const [newTagInput, setNewTagInput] = useState('');
   const [isAddingCat, setIsAddingCat] = useState(false);
 
-  // UI state (modo Visual por defecto: sin terminal oscura)
-  const [viewMode, setViewMode] = useState<'split' | 'editor' | 'preview'>('preview');
+  // UI state (modo Visual por defecto, o Edición por formularios)
+  const [viewMode, setViewMode] = useState<'editor' | 'preview'>('preview');
   const [saving, setSaving] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -651,54 +653,35 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
                 color: viewMode === 'preview' ? '#2a2437' : '#c4bccc',
                 fontWeight: viewMode === 'preview' ? 700 : 500,
                 border: 'none',
-                padding: '0.4rem 0.65rem',
+                padding: '0.4rem 0.75rem',
                 borderRadius: '0.45rem',
                 cursor: 'pointer',
                 display: 'flex',
                 alignItems: 'center',
-                gap: '0.3rem',
+                gap: '0.35rem',
                 fontSize: '0.8rem',
               }}
             >
               <Eye size={15} /> Visual
             </button>
             <button
-              onClick={() => setViewMode('split')}
-              title="Vista Dividida"
-              style={{
-                background: viewMode === 'split' ? '#ff7a59' : 'transparent',
-                color: viewMode === 'split' ? '#2a2437' : '#c4bccc',
-                fontWeight: viewMode === 'split' ? 700 : 500,
-                border: 'none',
-                padding: '0.4rem 0.65rem',
-                borderRadius: '0.45rem',
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.3rem',
-                fontSize: '0.8rem',
-              }}
-            >
-              <Columns size={15} /> Dividido
-            </button>
-            <button
               onClick={() => setViewMode('editor')}
-              title="Solo Código Markdown"
+              title="Edición por formularios"
               style={{
                 background: viewMode === 'editor' ? '#ff7a59' : 'transparent',
                 color: viewMode === 'editor' ? '#2a2437' : '#c4bccc',
                 fontWeight: viewMode === 'editor' ? 700 : 500,
                 border: 'none',
-                padding: '0.4rem 0.65rem',
+                padding: '0.4rem 0.75rem',
                 borderRadius: '0.45rem',
                 cursor: 'pointer',
                 display: 'flex',
                 alignItems: 'center',
-                gap: '0.3rem',
+                gap: '0.35rem',
                 fontSize: '0.8rem',
               }}
             >
-              <Edit3 size={15} /> Código
+              <Edit3 size={15} /> Edición
             </button>
           </div>
 
@@ -815,64 +798,35 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
             />
           </div>
 
-          {/* Slug & Extracto */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.25rem', marginBottom: '1.25rem' }}>
-            <div>
-              <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, color: '#5e566e', marginBottom: '0.4rem' }}>
-                Slug (identificador URL)
+          {/* Extracto (Slug se genera automáticamente desde el título) */}
+          <div style={{ marginBottom: '1.25rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.4rem' }}>
+              <label style={{ fontSize: '0.85rem', fontWeight: 700, color: '#5e566e' }}>
+                Extracto / Resumen corto
               </label>
-              <input
-                type="text"
-                placeholder="como-desplegar-api-aws"
-                value={slug}
-                onChange={(e) => setSlug(e.target.value)}
-                style={{
-                  width: '100%',
-                  padding: '0.65rem 0.85rem',
-                  borderRadius: '0.75rem',
-                  background: '#ffffff',
-                  border: '1px solid #f0dcc8',
-                  color: '#2a2437',
-                  fontFamily: 'monospace',
-                  fontSize: '0.9rem',
-                  outline: 'none',
-                  boxSizing: 'border-box',
-                }}
-              />
-              <span style={{ fontSize: '0.75rem', color: '#8a8296', marginTop: '0.25rem', display: 'block' }}>
-                Solo minúsculas, números y guiones.
+              <span style={{ fontSize: '0.75rem', color: excerpt.length > 500 ? '#ef4444' : '#8a8296' }}>
+                {excerpt.length}/500
               </span>
             </div>
-
-            <div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.4rem' }}>
-                <label style={{ fontSize: '0.85rem', fontWeight: 700, color: '#5e566e' }}>
-                  Extracto / Resumen corto
-                </label>
-                <span style={{ fontSize: '0.75rem', color: excerpt.length > 500 ? '#ef4444' : '#8a8296' }}>
-                  {excerpt.length}/500
-                </span>
-              </div>
-              <textarea
-                rows={2}
-                maxLength={500}
-                placeholder="Breve resumen que se mostrará en las tarjetas de previsualización..."
-                value={excerpt}
-                onChange={(e) => setExcerpt(e.target.value)}
-                style={{
-                  width: '100%',
-                  padding: '0.65rem 0.85rem',
-                  borderRadius: '0.75rem',
-                  background: '#ffffff',
-                  border: '1px solid #f0dcc8',
-                  color: '#2a2437',
-                  fontSize: '0.875rem',
-                  outline: 'none',
-                  resize: 'none',
-                  boxSizing: 'border-box',
-                }}
-              />
-            </div>
+            <textarea
+              rows={2}
+              maxLength={500}
+              placeholder="Breve resumen que se mostrará en las tarjetas de previsualización..."
+              value={excerpt}
+              onChange={(e) => setExcerpt(e.target.value)}
+              style={{
+                width: '100%',
+                padding: '0.65rem 0.85rem',
+                borderRadius: '0.75rem',
+                background: '#ffffff',
+                border: '1px solid #f0dcc8',
+                color: '#2a2437',
+                fontSize: '0.875rem',
+                outline: 'none',
+                resize: 'none',
+                boxSizing: 'border-box',
+              }}
+            />
           </div>
 
           {/* Markdown Editor Container with Toolbar & Live Split Preview */}
@@ -1296,49 +1250,279 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
               </div>
             </div>
 
-            {/* Split View Content Area */}
+            {/* Editor Content Area */}
             <div style={{ display: 'flex', flex: 1, minHeight: '380px' }}>
-              {/* Left Pane: Raw Markdown Editor */}
-              {(viewMode === 'split' || viewMode === 'editor') && (
-                <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
-                  <textarea
-                    ref={textareaRef}
-                    required
-                    placeholder={`# Título del artículo\n\nEscribe aquí tu contenido en Markdown...\n\n## Subtítulo\nPuedes agregar listas, bloques de código, imágenes y citas.\n\n\`\`\`bash\ndocker compose up -d\n\`\`\``}
-                    value={bodyMd}
-                    onChange={(e) => setBodyMd(e.target.value)}
-                    style={{
-                      flex: 1,
-                      width: '100%',
-                      padding: '1.25rem',
-                      background: '#2a2437',
-                      border: 'none',
-                      color: '#fff7ed',
-                      fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
-                      fontSize: '0.925rem',
-                      lineHeight: '1.7',
-                      outline: 'none',
-                      resize: 'none',
-                      boxSizing: 'border-box',
-                    }}
-                  />
+              {/* Modo Edición: Formularios claros por bloques (sin terminal) */}
+              {viewMode === 'editor' && (
+                <div
+                  style={{
+                    flex: 1,
+                    padding: '1.5rem 2rem',
+                    background: '#fff7ed',
+                    overflowY: 'auto',
+                  }}
+                >
+                  <div style={{ maxWidth: '780px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                    {(() => {
+                      const formBlocks = splitMarkdownIntoFormBlocks(bodyMd);
+                      const updateBlocks = (next: FormBlock[]) => setBodyMd(joinFormBlocksToMarkdown(next));
+
+                      if (formBlocks.length === 0) {
+                        return (
+                          <div
+                            style={{
+                              background: '#ffffff',
+                              border: '1px dashed #e2c8af',
+                              borderRadius: '1rem',
+                              padding: '2rem',
+                              textAlign: 'center',
+                              color: '#5e566e',
+                            }}
+                          >
+                            <p style={{ margin: '0 0 1rem', fontSize: '0.95rem' }}>
+                              Tu entrada aún no tiene bloques. Agrega una sección de texto o elige un elemento/plantilla arriba.
+                            </p>
+                            <button
+                              type="button"
+                              onClick={() => updateBlocks([{ kind: 'text', text: 'Escribe aquí el contenido de tu sección...' }])}
+                              style={{
+                                background: '#ff7a59',
+                                color: '#2a2437',
+                                border: 'none',
+                                borderRadius: '0.65rem',
+                                padding: '0.55rem 1.1rem',
+                                fontWeight: 700,
+                                cursor: 'pointer',
+                                fontSize: '0.85rem',
+                              }}
+                            >
+                              + Agregar sección de texto
+                            </button>
+                          </div>
+                        );
+                      }
+
+                      return (
+                        <>
+                          {formBlocks.map((blk, idx) => (
+                            <div
+                              key={idx}
+                              style={{
+                                background: '#ffffff',
+                                border: '1px solid #f0dcc8',
+                                borderRadius: '1rem',
+                                padding: '1.15rem 1.25rem',
+                                boxShadow: '0 4px 14px rgba(42, 36, 55, 0.04)',
+                              }}
+                            >
+                              <div
+                                style={{
+                                  display: 'flex',
+                                  justifyContent: 'space-between',
+                                  alignItems: 'center',
+                                  marginBottom: '0.85rem',
+                                  paddingBottom: '0.55rem',
+                                  borderBottom: '1px solid #f0dcc8',
+                                }}
+                              >
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                                  <span
+                                    style={{
+                                      fontSize: '0.7rem',
+                                      fontWeight: 700,
+                                      padding: '0.15rem 0.55rem',
+                                      borderRadius: '9999px',
+                                      background: blk.kind === 'element' ? '#fdebd8' : '#dcf3ee',
+                                      color: blk.kind === 'element' ? '#b8400f' : '#0f6b60',
+                                    }}
+                                  >
+                                    {blk.kind === 'element' ? blk.template.badge : 'Texto'}
+                                  </span>
+                                  <span style={{ fontWeight: 700, fontSize: '0.9rem', color: '#2a2437' }}>
+                                    {blk.kind === 'element' ? blk.template.name : `Sección de texto ${idx + 1}`}
+                                  </span>
+                                </div>
+
+                                <div style={{ display: 'flex', gap: '0.35rem' }}>
+                                  {idx > 0 && (
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        const next = [...formBlocks];
+                                        [next[idx - 1], next[idx]] = [next[idx], next[idx - 1]];
+                                        updateBlocks(next);
+                                      }}
+                                      style={{
+                                        background: '#fff7ed',
+                                        border: '1px solid #f0dcc8',
+                                        color: '#5e566e',
+                                        borderRadius: '0.45rem',
+                                        padding: '0.25rem 0.55rem',
+                                        fontSize: '0.75rem',
+                                        cursor: 'pointer',
+                                      }}
+                                      title="Subir bloque"
+                                    >
+                                      ↑
+                                    </button>
+                                  )}
+                                  {idx < formBlocks.length - 1 && (
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        const next = [...formBlocks];
+                                        [next[idx], next[idx + 1]] = [next[idx + 1], next[idx]];
+                                        updateBlocks(next);
+                                      }}
+                                      style={{
+                                        background: '#fff7ed',
+                                        border: '1px solid #f0dcc8',
+                                        color: '#5e566e',
+                                        borderRadius: '0.45rem',
+                                        padding: '0.25rem 0.55rem',
+                                        fontSize: '0.75rem',
+                                        cursor: 'pointer',
+                                      }}
+                                      title="Bajar bloque"
+                                    >
+                                      ↓
+                                    </button>
+                                  )}
+                                  <button
+                                    type="button"
+                                    onClick={() => updateBlocks(formBlocks.filter((_, i) => i !== idx))}
+                                    style={{
+                                      background: '#fee2e2',
+                                      border: 'none',
+                                      color: '#b91c1c',
+                                      borderRadius: '0.45rem',
+                                      padding: '0.25rem 0.6rem',
+                                      fontSize: '0.75rem',
+                                      fontWeight: 600,
+                                      cursor: 'pointer',
+                                    }}
+                                  >
+                                    Quitar
+                                  </button>
+                                </div>
+                              </div>
+
+                              {blk.kind === 'element' ? (
+                                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '0.75rem' }}>
+                                  {blk.template.fields.map((field) => (
+                                    <div key={field.key} style={{ gridColumn: field.type === 'textarea' ? '1 / -1' : undefined }}>
+                                      <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#5e566e', marginBottom: '0.3rem' }}>
+                                        {field.label}
+                                      </label>
+                                      {field.type === 'textarea' ? (
+                                        <textarea
+                                          rows={2}
+                                          value={blk.values[field.key] ?? ''}
+                                          onChange={(e) => {
+                                            const next = [...formBlocks];
+                                            next[idx] = { ...blk, values: { ...blk.values, [field.key]: e.target.value } };
+                                            updateBlocks(next);
+                                          }}
+                                          style={{
+                                            width: '100%',
+                                            padding: '0.55rem 0.75rem',
+                                            borderRadius: '0.55rem',
+                                            background: '#fff7ed',
+                                            border: '1px solid #f0dcc8',
+                                            color: '#2a2437',
+                                            fontSize: '0.88rem',
+                                            fontFamily: 'inherit',
+                                            outline: 'none',
+                                            resize: 'vertical',
+                                            boxSizing: 'border-box',
+                                          }}
+                                        />
+                                      ) : (
+                                        <input
+                                          type="text"
+                                          value={blk.values[field.key] ?? ''}
+                                          onChange={(e) => {
+                                            const next = [...formBlocks];
+                                            next[idx] = { ...blk, values: { ...blk.values, [field.key]: e.target.value } };
+                                            updateBlocks(next);
+                                          }}
+                                          style={{
+                                            width: '100%',
+                                            padding: '0.55rem 0.75rem',
+                                            borderRadius: '0.55rem',
+                                            background: '#fff7ed',
+                                            border: '1px solid #f0dcc8',
+                                            color: '#2a2437',
+                                            fontSize: '0.88rem',
+                                            outline: 'none',
+                                            boxSizing: 'border-box',
+                                          }}
+                                        />
+                                      )}
+                                    </div>
+                                  ))}
+                                </div>
+                              ) : (
+                                <textarea
+                                  rows={Math.max(3, Math.min(10, blk.text.split('\n').length + 1))}
+                                  value={blk.text}
+                                  onChange={(e) => {
+                                    const next = [...formBlocks];
+                                    next[idx] = { kind: 'text', text: e.target.value };
+                                    updateBlocks(next);
+                                  }}
+                                  style={{
+                                    width: '100%',
+                                    padding: '0.7rem 0.85rem',
+                                    borderRadius: '0.65rem',
+                                    background: '#fff7ed',
+                                    border: '1px solid #f0dcc8',
+                                    color: '#2a2437',
+                                    fontFamily: 'inherit',
+                                    fontSize: '0.92rem',
+                                    lineHeight: '1.6',
+                                    outline: 'none',
+                                    resize: 'vertical',
+                                    boxSizing: 'border-box',
+                                  }}
+                                />
+                              )}
+                            </div>
+                          ))}
+
+                          <div style={{ display: 'flex', justifyContent: 'center', paddingTop: '0.25rem' }}>
+                            <button
+                              type="button"
+                              onClick={() => updateBlocks([...formBlocks, { kind: 'text', text: 'Nuevo párrafo...' }])}
+                              style={{
+                                background: '#ffffff',
+                                border: '1px solid #f0dcc8',
+                                color: '#b8400f',
+                                borderRadius: '0.65rem',
+                                padding: '0.55rem 1.1rem',
+                                fontWeight: 700,
+                                fontSize: '0.84rem',
+                                cursor: 'pointer',
+                              }}
+                            >
+                              + Agregar sección de texto
+                            </button>
+                          </div>
+                        </>
+                      );
+                    })()}
+                  </div>
                 </div>
               )}
 
-              {/* Divider in Split Mode */}
-              {viewMode === 'split' && (
-                <div style={{ width: '1px', background: '#f0dcc8' }} />
-              )}
-
-              {/* Right Pane: Live HTML Preview (1:1 con site/src/pages/posts/[slug].astro) */}
-              {(viewMode === 'split' || viewMode === 'preview') && (
+              {/* Modo Visual: Previsualizador WYSIWYG 1:1 con el blog */}
+              {viewMode === 'preview' && (
                 <div
                   style={{
                     flex: 1,
                     padding: '1.75rem 2rem',
                     background: '#fff7ed',
                     overflowY: 'auto',
-                    borderLeft: viewMode === 'preview' ? 'none' : '1px solid #f0dcc8',
                   }}
                 >
                   <article style={{ maxWidth: '780px', margin: '0 auto' }}>
@@ -1363,20 +1547,39 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
                       </div>
                     )}
 
-                    {/* Article Header */}
+                    {/* Article Header (título editable directamente desde abajo, sincronizado arriba) */}
                     <header style={{ marginBottom: '2rem' }}>
-                      <h1
+                      <input
+                        type="text"
+                        value={title}
+                        onChange={(e) => setTitle(e.target.value)}
+                        placeholder="Título de tu entrada..."
+                        aria-label="Título de la entrada"
                         style={{
+                          width: '100%',
+                          background: 'transparent',
+                          border: '1px dashed transparent',
+                          borderRadius: '0.5rem',
+                          padding: '0.15rem 0.25rem',
+                          margin: '0 0 0.75rem -0.25rem',
                           fontSize: 'clamp(1.85rem, 3.5vw, 2.65rem)',
                           fontWeight: 700,
                           letterSpacing: '-0.035em',
                           color: '#2a2437',
                           lineHeight: 1.15,
-                          margin: '0 0 0.9rem',
+                          outline: 'none',
+                          boxSizing: 'border-box',
+                          transition: 'border-color 0.15s ease, background 0.15s ease',
                         }}
-                      >
-                        {title.trim() || 'Título de tu entrada'}
-                      </h1>
+                        onFocus={(e) => {
+                          e.currentTarget.style.borderColor = '#ff7a59';
+                          e.currentTarget.style.background = 'rgba(255, 255, 255, 0.7)';
+                        }}
+                        onBlur={(e) => {
+                          e.currentTarget.style.borderColor = 'transparent';
+                          e.currentTarget.style.background = 'transparent';
+                        }}
+                      />
 
                       {excerpt.trim() && (
                         <p

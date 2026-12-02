@@ -645,3 +645,73 @@ export const FULL_TEMPLATES: FullArticleTemplate[] = [
     ].join('\n\n'),
   },
 ];
+
+export type FormBlock =
+  | { kind: 'element'; template: PostTemplateDef; values: Record<string, string> }
+  | { kind: 'text'; text: string };
+
+/**
+ * Divide `bodyMd` en bloques de formulario (elementos visuales y párrafos de texto)
+ * para editarlos de forma amigable sin mostrar una consola oscura de código.
+ */
+export function splitMarkdownIntoFormBlocks(markdown: string): FormBlock[] {
+  if (!markdown.trim()) return [];
+  const blocks: FormBlock[] = [];
+  const openRegex = /<div\s+class="(tpl-[^"]+)"[^>]*>/gi;
+  let cursor = 0;
+  let match: RegExpExecArray | null;
+
+  while ((match = openRegex.exec(markdown)) !== null) {
+    const startIdx = match.index;
+    const tplClass = match[1].split(/\s+/)[0];
+    const tpl = POST_TEMPLATES.find((t) => t.selector === `.${tplClass}`);
+    if (!tpl) continue;
+
+    // Find matching closing </div>
+    let depth = 0;
+    const tagRegex = /<\/?div\b[^>]*>/gi;
+    tagRegex.lastIndex = startIdx;
+    let tagMatch: RegExpExecArray | null;
+    let endIdx = -1;
+    while ((tagMatch = tagRegex.exec(markdown)) !== null) {
+      if (tagMatch[0].toLowerCase().startsWith('</div')) {
+        depth--;
+        if (depth === 0) {
+          endIdx = tagMatch.index + tagMatch[0].length;
+          break;
+        }
+      } else {
+        depth++;
+      }
+    }
+    if (endIdx === -1) continue;
+
+    const beforeText = markdown.slice(cursor, startIdx).trim();
+    if (beforeText) {
+      blocks.push({ kind: 'text', text: beforeText });
+    }
+
+    const rawHtml = markdown.slice(startIdx, endIdx);
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(rawHtml, 'text/html');
+    const el = doc.body.firstElementChild;
+    const values = el ? { ...tpl.defaults, ...tpl.extract(el) } : { ...tpl.defaults };
+    blocks.push({ kind: 'element', template: tpl, values });
+
+    cursor = endIdx;
+    openRegex.lastIndex = endIdx;
+  }
+
+  const tail = markdown.slice(cursor).trim();
+  if (tail) {
+    blocks.push({ kind: 'text', text: tail });
+  }
+  return blocks;
+}
+
+export function joinFormBlocksToMarkdown(blocks: FormBlock[]): string {
+  return blocks
+    .map((b) => (b.kind === 'element' ? b.template.render(b.values) : b.text.trim()))
+    .filter(Boolean)
+    .join('\n\n');
+}
