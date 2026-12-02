@@ -11,6 +11,7 @@ import {
   Upload,
   X,
   Eye,
+  Columns,
   Edit3,
   Plus,
   ArrowLeft,
@@ -64,15 +65,14 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
   const [newTagInput, setNewTagInput] = useState('');
   const [isAddingCat, setIsAddingCat] = useState(false);
 
-  // UI state (modo Visual por defecto, o Edición por formularios)
-  const [viewMode, setViewMode] = useState<'editor' | 'preview'>('preview');
+  // UI state (Visual, Dividido o Edición por formularios)
+  const [viewMode, setViewMode] = useState<'editor' | 'split' | 'preview'>('preview');
   const [saving, setSaving] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [imageModalOpen, setImageModalOpen] = useState(false);
   const [modalImageUrl, setModalImageUrl] = useState('');
   const [modalImageAlt, setModalImageAlt] = useState('');
-  const [modalImagePos, setModalImagePos] = useState<'center' | 'left' | 'right'>('center');
   const [modalImageSize, setModalImageSize] = useState<'100%' | '70%' | '45%'>('100%');
   const [templateMenuOpen, setTemplateMenuOpen] = useState(false);
   const [fullTemplateMenuOpen, setFullTemplateMenuOpen] = useState(false);
@@ -659,7 +659,7 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
                 color: viewMode === 'preview' ? '#2a2437' : '#c4bccc',
                 fontWeight: viewMode === 'preview' ? 700 : 500,
                 border: 'none',
-                padding: '0.4rem 0.75rem',
+                padding: '0.4rem 0.7rem',
                 borderRadius: '0.45rem',
                 cursor: 'pointer',
                 display: 'flex',
@@ -671,6 +671,25 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
               <Eye size={15} /> Visual
             </button>
             <button
+              onClick={() => setViewMode('split')}
+              title="Vista Dividida (Edición + Visual)"
+              style={{
+                background: viewMode === 'split' ? '#ff7a59' : 'transparent',
+                color: viewMode === 'split' ? '#2a2437' : '#c4bccc',
+                fontWeight: viewMode === 'split' ? 700 : 500,
+                border: 'none',
+                padding: '0.4rem 0.7rem',
+                borderRadius: '0.45rem',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.35rem',
+                fontSize: '0.8rem',
+              }}
+            >
+              <Columns size={15} /> Dividido
+            </button>
+            <button
               onClick={() => setViewMode('editor')}
               title="Edición por formularios"
               style={{
@@ -678,7 +697,7 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
                 color: viewMode === 'editor' ? '#2a2437' : '#c4bccc',
                 fontWeight: viewMode === 'editor' ? 700 : 500,
                 border: 'none',
-                padding: '0.4rem 0.75rem',
+                padding: '0.4rem 0.7rem',
                 borderRadius: '0.45rem',
                 cursor: 'pointer',
                 display: 'flex',
@@ -1258,55 +1277,22 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
 
             {/* Editor Content Area */}
             <div style={{ display: 'flex', flex: 1, minHeight: '380px' }}>
-              {/* Modo Edición: Formularios claros por bloques (sin terminal) */}
-              {viewMode === 'editor' && (
+              {/* Modo Edición / Dividido: Formularios claros por bloques (sin terminal) */}
+              {(viewMode === 'editor' || viewMode === 'split') && (
                 <div
                   style={{
                     flex: 1,
-                    padding: '1.5rem 2rem',
+                    padding: viewMode === 'split' ? '1.25rem' : '1.5rem 2rem',
                     background: '#fff7ed',
                     overflowY: 'auto',
                   }}
                 >
                   <div style={{ maxWidth: '780px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                     {(() => {
-                      const formBlocks = splitMarkdownIntoFormBlocks(bodyMd);
+                      const rawBlocks = splitMarkdownIntoFormBlocks(bodyMd);
+                      const formBlocks: FormBlock[] =
+                        rawBlocks.length > 0 ? rawBlocks : [{ kind: 'text', text: '' }];
                       const updateBlocks = (next: FormBlock[]) => setBodyMd(joinFormBlocksToMarkdown(next));
-
-                      if (formBlocks.length === 0) {
-                        return (
-                          <div
-                            style={{
-                              background: '#ffffff',
-                              border: '1px dashed #e2c8af',
-                              borderRadius: '1rem',
-                              padding: '2rem',
-                              textAlign: 'center',
-                              color: '#5e566e',
-                            }}
-                          >
-                            <p style={{ margin: '0 0 1rem', fontSize: '0.95rem' }}>
-                              Tu entrada aún no tiene bloques. Agrega una sección de texto o elige un elemento/plantilla arriba.
-                            </p>
-                            <button
-                              type="button"
-                              onClick={() => updateBlocks([{ kind: 'text', text: 'Escribe aquí el contenido de tu sección...' }])}
-                              style={{
-                                background: '#ff7a59',
-                                color: '#2a2437',
-                                border: 'none',
-                                borderRadius: '0.65rem',
-                                padding: '0.55rem 1.1rem',
-                                fontWeight: 700,
-                                cursor: 'pointer',
-                                fontSize: '0.85rem',
-                              }}
-                            >
-                              + Agregar sección de texto
-                            </button>
-                          </div>
-                        );
-                      }
 
                       return (
                         <>
@@ -1434,7 +1420,8 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
                                 </div>
                               ) : (
                                 <textarea
-                                  rows={Math.max(3, Math.min(10, blk.text.split('\n').length + 1))}
+                                  rows={Math.max(4, blk.text.split('\n').length + 1)}
+                                  placeholder="Escribe aquí tu contenido... (presiona Enter para seguir escribiendo abajo)"
                                   value={blk.text}
                                   onChange={(e) => {
                                     const next = [...formBlocks];
@@ -1459,25 +1446,6 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
                               )}
                             </div>
                           ))}
-
-                          <div style={{ display: 'flex', justifyContent: 'center', paddingTop: '0.25rem' }}>
-                            <button
-                              type="button"
-                              onClick={() => updateBlocks([...formBlocks, { kind: 'text', text: 'Nuevo párrafo...' }])}
-                              style={{
-                                background: '#ffffff',
-                                border: '1px solid #f0dcc8',
-                                color: '#b8400f',
-                                borderRadius: '0.65rem',
-                                padding: '0.55rem 1.1rem',
-                                fontWeight: 700,
-                                fontSize: '0.84rem',
-                                cursor: 'pointer',
-                              }}
-                            >
-                              + Agregar sección de texto
-                            </button>
-                          </div>
                         </>
                       );
                     })()}
@@ -1485,12 +1453,17 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
                 </div>
               )}
 
-              {/* Modo Visual: Previsualizador WYSIWYG 1:1 con el blog */}
-              {viewMode === 'preview' && (
+              {/* Divider in Split Mode */}
+              {viewMode === 'split' && (
+                <div style={{ width: '1px', background: '#f0dcc8' }} />
+              )}
+
+              {/* Modo Visual / Dividido: Previsualizador WYSIWYG 1:1 con el blog */}
+              {(viewMode === 'preview' || viewMode === 'split') && (
                 <div
                   style={{
                     flex: 1,
-                    padding: '1.75rem 2rem',
+                    padding: viewMode === 'split' ? '1.25rem 1.5rem' : '1.75rem 2rem',
                     background: '#fff7ed',
                     overflowY: 'auto',
                   }}
@@ -2119,54 +2092,28 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
                 />
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
-                <div>
-                  <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: '#5e566e', marginBottom: '0.3rem' }}>
-                    Posición de la imagen
-                  </label>
-                  <select
-                    value={modalImagePos}
-                    onChange={(e) => setModalImagePos(e.target.value as 'center' | 'left' | 'right')}
-                    style={{
-                      width: '100%',
-                      padding: '0.55rem',
-                      borderRadius: '0.55rem',
-                      background: '#fff7ed',
-                      border: '1px solid #f0dcc8',
-                      color: '#2a2437',
-                      fontSize: '0.85rem',
-                      outline: 'none',
-                    }}
-                  >
-                    <option value="center">Centrada</option>
-                    <option value="left">Izquierda</option>
-                    <option value="right">Derecha</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: '#5e566e', marginBottom: '0.3rem' }}>
-                    Tamaño de la imagen
-                  </label>
-                  <select
-                    value={modalImageSize}
-                    onChange={(e) => setModalImageSize(e.target.value as '100%' | '70%' | '45%')}
-                    style={{
-                      width: '100%',
-                      padding: '0.55rem',
-                      borderRadius: '0.55rem',
-                      background: '#fff7ed',
-                      border: '1px solid #f0dcc8',
-                      color: '#2a2437',
-                      fontSize: '0.85rem',
-                      outline: 'none',
-                    }}
-                  >
-                    <option value="100%">Ancho completo (100%)</option>
-                    <option value="70%">Mediano (70%)</option>
-                    <option value="45%">Pequeño (45%)</option>
-                  </select>
-                </div>
+              <div>
+                <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: '#5e566e', marginBottom: '0.3rem' }}>
+                  Tamaño de la imagen
+                </label>
+                <select
+                  value={modalImageSize}
+                  onChange={(e) => setModalImageSize(e.target.value as '100%' | '70%' | '45%')}
+                  style={{
+                    width: '100%',
+                    padding: '0.55rem',
+                    borderRadius: '0.55rem',
+                    background: '#fff7ed',
+                    border: '1px solid #f0dcc8',
+                    color: '#2a2437',
+                    fontSize: '0.85rem',
+                    outline: 'none',
+                  }}
+                >
+                  <option value="100%">Ancho completo (100%)</option>
+                  <option value="70%">Mediano (70%)</option>
+                  <option value="45%">Pequeño (45%)</option>
+                </select>
               </div>
             </div>
 
@@ -2194,16 +2141,10 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
                   if (modalImageUrl.trim()) {
                     const alt = (modalImageAlt.trim() || 'imagen').replace(/"/g, '&quot;');
                     const url = modalImageUrl.trim().replace(/"/g, '&quot;');
-                    const margin =
-                      modalImagePos === 'center'
-                        ? '1.5rem auto'
-                        : modalImagePos === 'left'
-                        ? '1.5rem auto 1.5rem 0'
-                        : '1.5rem 0 1.5rem auto';
                     const tag =
-                      modalImagePos === 'center' && modalImageSize === '100%'
+                      modalImageSize === '100%'
                         ? `\n![${alt}](${url})\n`
-                        : `\n<img src="${url}" alt="${alt}" style="width: ${modalImageSize}; display: block; margin: ${margin};" />\n`;
+                        : `\n<img src="${url}" alt="${alt}" style="width: ${modalImageSize}; display: block; margin: 1.5rem auto;" />\n`;
                     insertFormatting('', '', tag);
                     setModalImageUrl('');
                     setModalImageAlt('');
