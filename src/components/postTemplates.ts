@@ -494,3 +494,154 @@ export function domToMarkdown(container: HTMLElement): string {
 
   return blocks.join('\n\n');
 }
+
+export const ANY_ELEMENT_SELECTOR = POST_TEMPLATES.map((t) => t.selector).join(', ');
+
+export interface FullArticleTemplate {
+  id: string;
+  name: string;
+  description: string;
+  badge: string;
+  content: string;
+}
+
+const byId = (id: string, overrides?: Record<string, string>) => {
+  const t = getTemplateById(id)!;
+  return t.render({ ...t.defaults, ...overrides });
+};
+
+/**
+ * Plantillas completas predefinidas: combinan varios elementos distribuidos
+ * con estructura lista para rellenar en el editor visual.
+ */
+export const FULL_TEMPLATES: FullArticleTemplate[] = [
+  {
+    id: 'tutorial-completo',
+    name: 'Tutorial paso a paso',
+    description: 'Portada Hero + introducción + 3 pasos + aviso clave + cierre CTA.',
+    badge: 'Guía',
+    content: [
+      byId('hero', {
+        badge: 'Tutorial práctico',
+        title: 'Cómo implementar [tema] desde cero',
+        description: 'Aprende paso a paso la configuración, buenas prácticas y puesta en producción.',
+        ctaLabel: 'Empezar ahora →',
+        ctaUrl: '#pasos',
+      }),
+      '## ¿Por qué importa esto?\n\nEscribe aquí una breve introducción explicando el problema que resuelve esta guía y qué aprenderá el lector.',
+      byId('timeline', {
+        s1Title: 'Preparar el entorno',
+        s1Text: 'Indica los requisitos previos, dependencias o variables iniciales.',
+        s2Title: 'Configurar e integrar',
+        s2Text: 'Explica el núcleo de la implementación o los comandos clave.',
+        s3Title: 'Probar y desplegar',
+        s3Text: 'Muestra cómo verificar que todo funciona correctamente en producción.',
+      }),
+      byId('callout', {
+        title: '💡 Tip de producción',
+        body: 'Agrega aquí una recomendación importante o error común que conviene evitar.',
+      }),
+      byId('cta', {
+        title: '¿Te sirvió esta guía?',
+        description: 'Explora el repositorio completo o revisa otros artículos técnicos en el blog.',
+        btnLabel: 'Ver repositorio →',
+        btnUrl: 'https://github.com/PerezAndres30',
+      }),
+    ].join('\n\n'),
+  },
+  {
+    id: 'caso-exito',
+    name: 'Caso de éxito y métricas',
+    description: 'Hero + 3 tarjetas KPI + bloque imagen/texto + cita editorial + CTA.',
+    badge: 'Resultados',
+    content: [
+      byId('hero', {
+        badge: 'Caso de estudio',
+        title: 'Cómo mejoramos [proyecto] con resultados medibles',
+        description: 'Resumen del reto técnico, la arquitectura aplicada y el impacto obtenido.',
+        ctaLabel: 'Ver métricas →',
+        ctaUrl: '#metricas',
+      }),
+      byId('stats', {
+        v1: '+140%',
+        l1: 'Velocidad de respuesta',
+        v2: '-45%',
+        l2: 'Tiempo de despliegue',
+        v3: '99.9%',
+        l3: 'Disponibilidad',
+      }),
+      byId('media-split', {
+        tag: 'Arquitectura',
+        title: 'La solución implementada',
+        text: 'Explica aquí cómo se diseñó la solución, qué tecnologías se eligieron y por qué funcionó.',
+      }),
+      byId('quote', {
+        quote: 'Medir el impacto real desde el primer día nos permitió iterar con confianza y reducir cuellos de botella.',
+        author: '— Andrés Pérez',
+      }),
+      byId('cta', {
+        title: '¿Quieres aplicar algo similar en tu proyecto?',
+        description: 'Contáctame o revisa más proyectos en mi portafolio.',
+        btnLabel: 'Hablemos →',
+        btnUrl: 'https://perezandres30.github.io/Landing_Presentation/',
+      }),
+    ].join('\n\n'),
+  },
+  {
+    id: 'comparativa',
+    name: 'Comparativa / Análisis',
+    description: 'Introducción + dos columnas lado a lado + aviso + cita de cierre.',
+    badge: 'Análisis',
+    content: [
+      '## Contexto de la comparativa\n\nDescribe brevemente qué dos herramientas, enfoques o arquitecturas vas a contrastar en este artículo.',
+      byId('two-col', {
+        leftTitle: 'Opción A · Ventajas',
+        leftText: 'Resume los puntos fuertes, casos ideales y facilidad de adopción de la primera alternativa.',
+        rightTitle: 'Opción B · Ventajas',
+        rightText: 'Resume en qué destaca la segunda alternativa y cuándo conviene elegirla.',
+      }),
+      byId('callout', {
+        title: '⚖️ Veredicto rápido',
+        body: 'Elige la Opción A si priorizas rapidez de entrega; elige la Opción B si necesitas mayor control a largo plazo.',
+      }),
+      byId('quote', {
+        quote: 'La mejor herramienta no es la más popular, sino la que resuelve tu problema con menor fricción.',
+        author: '— Equipo AnData',
+      }),
+    ].join('\n\n'),
+  },
+  {
+    id: 'lanzamiento',
+    name: 'Anuncio / Lanzamiento',
+    description: 'Portada Hero + imagen destacada + métricas clave + botón de acción.',
+    badge: 'Nuevo',
+    content: [
+      byId('hero', {
+        badge: 'Nuevo lanzamiento',
+        title: 'Presentamos [nombre del proyecto]',
+        description: 'Conoce las novedades principales, el diseño y cómo empezar a usarlo hoy mismo.',
+        ctaLabel: 'Probar ahora →',
+        ctaUrl: '#novedades',
+      }),
+      byId('media-split', {
+        tag: 'Vista general',
+        title: 'Diseñado para ser rápido e intuitivo',
+        text: 'Destaca aquí la característica principal del lanzamiento acompañada de una captura.',
+      }),
+      byId('stats', {
+        v1: '100%',
+        l1: 'Open Source',
+        v2: '<1s',
+        l2: 'Tiempo de carga',
+        v3: 'v1.0',
+        l3: 'Versión estable',
+      }),
+      byId('cta', {
+        title: 'Pruébalo y cuéntanos qué te parece',
+        description: 'Accede a la demo en vivo o revisa el código fuente completo.',
+        btnLabel: 'Explorar proyecto →',
+        btnUrl: 'https://github.com/PerezAndres30',
+      }),
+    ].join('\n\n'),
+  },
+];

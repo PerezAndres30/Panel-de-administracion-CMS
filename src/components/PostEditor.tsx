@@ -22,8 +22,10 @@ import {
 } from 'lucide-react';
 import { marked } from 'marked';
 import {
+  ANY_ELEMENT_SELECTOR,
   domToMarkdown,
   EDITABLE_TEXT_SELECTOR,
+  FULL_TEMPLATES,
   POST_TEMPLATES,
   replaceOrRemoveTemplateOccurrence,
   type PostTemplateDef,
@@ -67,6 +69,13 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
   const [modalImageUrl, setModalImageUrl] = useState('');
   const [modalImageAlt, setModalImageAlt] = useState('');
   const [templateMenuOpen, setTemplateMenuOpen] = useState(false);
+  const [fullTemplateMenuOpen, setFullTemplateMenuOpen] = useState(false);
+  const [activeFormats, setActiveFormats] = useState({
+    bold: false,
+    italic: false,
+    h2: false,
+    list: false,
+  });
   const [editingTemplate, setEditingTemplate] = useState<{
     template: PostTemplateDef;
     values: Record<string, string>;
@@ -75,21 +84,56 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
 
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const previewRef = useRef<HTMLDivElement>(null);
+  const savedRangeRef = useRef<Range | null>(null);
   const isSyncingFromPreview = useRef(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const inlineFileInputRef = useRef<HTMLInputElement>(null);
   const templateMenuRef = useRef<HTMLDivElement>(null);
+  const fullTemplateMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!templateMenuOpen) return;
+    if (!templateMenuOpen && !fullTemplateMenuOpen) return;
     const handleOutside = (e: MouseEvent) => {
       if (templateMenuRef.current && !templateMenuRef.current.contains(e.target as Node)) {
         setTemplateMenuOpen(false);
       }
+      if (fullTemplateMenuRef.current && !fullTemplateMenuRef.current.contains(e.target as Node)) {
+        setFullTemplateMenuOpen(false);
+      }
     };
     document.addEventListener('mousedown', handleOutside);
     return () => document.removeEventListener('mousedown', handleOutside);
-  }, [templateMenuOpen]);
+  }, [templateMenuOpen, fullTemplateMenuOpen]);
+
+  const refreshActiveFormats = () => {
+    const container = previewRef.current;
+    const sel = window.getSelection();
+    if (!container || !sel || sel.rangeCount === 0) return;
+    const range = sel.getRangeAt(0);
+    if (!container.contains(range.commonAncestorContainer)) return;
+
+    savedRangeRef.current = range.cloneRange();
+    const anchorEl =
+      sel.anchorNode?.nodeType === Node.ELEMENT_NODE
+        ? (sel.anchorNode as HTMLElement)
+        : sel.anchorNode?.parentElement;
+
+    let bold = false;
+    let italic = false;
+    let list = false;
+    try {
+      bold = document.queryCommandState('bold');
+      italic = document.queryCommandState('italic');
+      list = document.queryCommandState('insertUnorderedList');
+    } catch {}
+    const h2 = Boolean(anchorEl?.closest('h2'));
+    setActiveFormats({ bold, italic, h2, list });
+  };
+
+  useEffect(() => {
+    document.addEventListener('selectionchange', refreshActiveFormats);
+    return () => document.removeEventListener('selectionchange', refreshActiveFormats);
+  }, []);
 
   // Auto-generate slug from title if new post
   useEffect(() => {
@@ -125,12 +169,20 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
       const container = previewRef.current;
       if (!container) return;
       container.focus();
+      if (savedRangeRef.current && container.contains(savedRangeRef.current.commonAncestorContainer)) {
+        const sel = window.getSelection();
+        if (sel) {
+          sel.removeAllRanges();
+          sel.addRange(savedRangeRef.current);
+        }
+      }
       if (prefix === '**') {
         document.execCommand('bold');
       } else if (prefix === '*') {
         document.execCommand('italic');
       } else if (prefix === '## ') {
-        document.execCommand('formatBlock', false, 'h2');
+        const isH2 = activeFormats.h2;
+        document.execCommand('formatBlock', false, isH2 ? 'p' : 'h2');
       } else if (prefix === '- ') {
         document.execCommand('insertUnorderedList');
       } else if (prefix === '[') {
@@ -145,6 +197,7 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
         }
       }
       syncFromPreview();
+      refreshActiveFormats();
       return;
     }
     const start = textarea.selectionStart;
@@ -160,30 +213,119 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
     }, 10);
   };
 
-  // Insert structural HTML/CSS template at cursor (or append if in preview-only mode)
+  // Insert structural HTML/CSS element at cursor (never nested inside another element)
   const insertTemplate = (snippet: string) => {
     const cleanSnippet = snippet.trim();
     const textarea = textareaRef.current;
     if (!textarea) {
-      const nextValue = bodyMd.trim() ? `${bodyMd.trimEnd()}\n\n${cleanSnippet}\n\n` : `${cleanSnippet}\n\n`;
-      setBodyMd(nextValue);
+      const container = previewRef.current;
+      if (!container) {
+        const nextValue = bodyMd.trim() ? `${bodyMd.trimEnd()}\n\n${cleanSnippet}\n\n` : `${cleanSnippet}\n\n`;
+        setBodyMd(nextValue);
+        setTemplateMenuOpen(false);
+        return;
+      }
+
+      const temp = document.createElement('div');
+      temp.innerHTML = cleanSnippet;
+      const newEl = temp.firstElementChild as HTMLElement | null;
+      if (!newEl) return;
+
+      const spacer = document.createElement('p');
+      spacer.innerHTML = '<br>';
+
+      let anchorBlock: Node | null = null;
+      const range = savedRangeRef.current;
+      if (range && container.contains(range.startContainer)) {
+        const startEl =
+          range.startContainer.nodeType === Node.ELEMENT_NODE
+            ? (range.startContainer as HTMLElement)
+            : range.startContainer.parentElement;
+        const enclosingElement = startEl?.closest(ANY_ELEMENT_SELECTOR) as HTMLElement | null;
+        if (enclosingElement && container.contains(enclosingElement)) {
+          // Nunca anidar un elemento dentro de otro: insertar justo después del elemento actual
+          anchorBlock = enclosingElement;
+        } else {
+          let node: Node | null = range.startContainer;
+          while (node && node.parentNode !== container) {
+            node = node.parentNode;
+          }
+          anchorBlock = node;
+        }
+      }
+
+      if (anchorBlock && anchorBlock.parentNode === container) {
+        const isEmptyP =
+          anchorBlock instanceof HTMLElement &&
+          anchorBlock.tagName === 'P' &&
+          !(anchorBlock.textContent || '').trim() &&
+          !anchorBlock.querySelector('img');
+        if (isEmptyP) {
+          container.replaceChild(newEl, anchorBlock);
+          container.insertBefore(spacer, newEl.nextSibling);
+        } else {
+          container.insertBefore(newEl, anchorBlock.nextSibling);
+          container.insertBefore(spacer, newEl.nextSibling);
+        }
+      } else {
+        container.appendChild(newEl);
+        container.appendChild(spacer);
+      }
+
+      hydrateElementBlocks(container);
+      syncFromPreview();
       setTemplateMenuOpen(false);
+
+      // Colocar cursor en el nuevo párrafo debajo del elemento insertado
+      const sel = window.getSelection();
+      if (sel) {
+        const nextRange = document.createRange();
+        nextRange.selectNodeContents(spacer);
+        nextRange.collapse(true);
+        sel.removeAllRanges();
+        sel.addRange(nextRange);
+        savedRangeRef.current = nextRange.cloneRange();
+      }
       return;
     }
 
-    const start = textarea.selectionStart;
-    const end = textarea.selectionEnd;
+    let insertPos = textarea.selectionStart;
     const current = textarea.value;
-    const prefix = start > 0 && !current.substring(0, start).endsWith('\n\n') ? '\n\n' : '';
+    // Evitar anidar dentro de otro <div class="tpl-..."> en modo Código/Dividido
+    const before = current.slice(0, insertPos);
+    const tplOpenMatches = [...before.matchAll(/<div\s+class="tpl-[^"]+"[^>]*>/gi)];
+    if (tplOpenMatches.length > 0) {
+      const lastOpen = tplOpenMatches[tplOpenMatches.length - 1];
+      let depth = 0;
+      const tagRegex = /<\/?div\b[^>]*>/gi;
+      tagRegex.lastIndex = lastOpen.index!;
+      let m: RegExpExecArray | null;
+      while ((m = tagRegex.exec(current)) !== null) {
+        if (m[0].toLowerCase().startsWith('</div')) {
+          depth--;
+          if (depth === 0) {
+            const closeEnd = m.index + m[0].length;
+            if (insertPos > lastOpen.index! && insertPos < closeEnd) {
+              insertPos = closeEnd;
+            }
+            break;
+          }
+        } else {
+          depth++;
+        }
+      }
+    }
+
+    const prefix = insertPos > 0 && !current.substring(0, insertPos).endsWith('\n\n') ? '\n\n' : '';
     const suffix = '\n\n';
     const insertion = `${prefix}${cleanSnippet}${suffix}`;
-    const nextValue = current.substring(0, start) + insertion + current.substring(end);
+    const nextValue = current.substring(0, insertPos) + insertion + current.substring(insertPos);
     setBodyMd(nextValue);
     setTemplateMenuOpen(false);
 
     setTimeout(() => {
       textarea.focus();
-      const caret = start + insertion.length;
+      const caret = insertPos + insertion.length;
       textarea.setSelectionRange(caret, caret);
     }, 10);
   };
@@ -319,27 +461,7 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
     setBodyMd(domToMarkdown(container));
   };
 
-  // Renderizar HTML en previewRef y habilitar edición directa en línea
-  useEffect(() => {
-    const container = previewRef.current;
-    if (!container) return;
-    if (isSyncingFromPreview.current) {
-      isSyncingFromPreview.current = false;
-      return;
-    }
-    // Evitar re-renderizar el DOM mientras el usuario escribe dentro del preview
-    if (document.activeElement && container.contains(document.activeElement)) return;
-
-    let html = '';
-    if (bodyMd.trim()) {
-      try {
-        html = marked.parse(bodyMd) as string;
-      } catch {
-        html = '<p>Error al renderizar contenido.</p>';
-      }
-    }
-    container.innerHTML = html;
-
+  const hydrateElementBlocks = (container: HTMLElement) => {
     for (const tpl of POST_TEMPLATES) {
       const blocks = Array.from(container.querySelectorAll<HTMLElement>(tpl.selector));
       blocks.forEach((blockEl, occurrenceIndex) => {
@@ -368,6 +490,29 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
         }
       });
     }
+  };
+
+  // Renderizar HTML en previewRef y habilitar edición directa en línea
+  useEffect(() => {
+    const container = previewRef.current;
+    if (!container) return;
+    if (isSyncingFromPreview.current) {
+      isSyncingFromPreview.current = false;
+      return;
+    }
+    // Evitar re-renderizar el DOM mientras el usuario escribe dentro del preview
+    if (document.activeElement && container.contains(document.activeElement)) return;
+
+    let html = '';
+    if (bodyMd.trim()) {
+      try {
+        html = marked.parse(bodyMd) as string;
+      } catch {
+        html = '<p>Error al renderizar contenido.</p>';
+      }
+    }
+    container.innerHTML = html;
+    hydrateElementBlocks(container);
   }, [bodyMd, viewMode, editingTemplate]);
 
   // Sincronizar cambios escritos directamente en el preview hacia bodyMd
@@ -758,30 +903,34 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
             >
               <button
                 type="button"
+                onMouseDown={(e) => e.preventDefault()}
                 onClick={() => insertFormatting('**', '**', 'negrita')}
                 title="Negrita (B)"
-                style={toolBtnStyle}
+                style={activeFormats.bold ? activeToolBtnStyle : toolBtnStyle}
               >
                 <Bold size={16} />
               </button>
               <button
                 type="button"
+                onMouseDown={(e) => e.preventDefault()}
                 onClick={() => insertFormatting('*', '*', 'cursiva')}
                 title="Cursiva (I)"
-                style={toolBtnStyle}
+                style={activeFormats.italic ? activeToolBtnStyle : toolBtnStyle}
               >
                 <Italic size={16} />
               </button>
               <button
                 type="button"
+                onMouseDown={(e) => e.preventDefault()}
                 onClick={() => insertFormatting('## ', '', 'Título de sección')}
                 title="Encabezado (H2)"
-                style={toolBtnStyle}
+                style={activeFormats.h2 ? activeToolBtnStyle : toolBtnStyle}
               >
                 <Heading2 size={16} />
               </button>
               <button
                 type="button"
+                onMouseDown={(e) => e.preventDefault()}
                 onClick={() => insertFormatting('[', '](https://ejemplo.com)', 'enlace')}
                 title="Enlace"
                 style={toolBtnStyle}
@@ -790,6 +939,7 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
               </button>
               <button
                 type="button"
+                onMouseDown={(e) => e.preventDefault()}
                 onClick={() => insertFormatting('```ts\n', '\n```', '// Código aquí')}
                 title="Bloque de código"
                 style={toolBtnStyle}
@@ -798,9 +948,10 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
               </button>
               <button
                 type="button"
+                onMouseDown={(e) => e.preventDefault()}
                 onClick={() => insertFormatting('- ', '', 'Elemento de lista')}
                 title="Lista con viñetas"
-                style={toolBtnStyle}
+                style={activeFormats.list ? activeToolBtnStyle : toolBtnStyle}
               >
                 <List size={16} />
               </button>
@@ -832,8 +983,12 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
               <div ref={templateMenuRef} style={{ position: 'relative' }}>
                 <button
                   type="button"
-                  onClick={() => setTemplateMenuOpen((prev) => !prev)}
-                  title="Insertar elemento visual con forma o diseño especial"
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => {
+                    setFullTemplateMenuOpen(false);
+                    setTemplateMenuOpen((prev) => !prev);
+                  }}
+                  title="Insertar elemento visual en la posición del cursor"
                   style={{
                     ...toolBtnStyle,
                     color: templateMenuOpen ? '#fff7ed' : '#b8400f',
@@ -970,6 +1125,164 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
                           </div>
                           <span style={{ fontSize: '0.73rem', color: '#5e566e', lineHeight: 1.3 }}>
                             {tpl.description}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Plantillas completas predefinidas (multi-elemento con vista previa) */}
+              <div ref={fullTemplateMenuRef} style={{ position: 'relative' }}>
+                <button
+                  type="button"
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => {
+                    setTemplateMenuOpen(false);
+                    setFullTemplateMenuOpen((prev) => !prev);
+                  }}
+                  title="Cargar una plantilla completa con varios elementos listos para rellenar"
+                  style={{
+                    ...toolBtnStyle,
+                    color: fullTemplateMenuOpen ? '#fff7ed' : '#2a2437',
+                    background: fullTemplateMenuOpen ? '#2a2437' : '#ffffff',
+                    border: '1px solid #d9c5b4',
+                    padding: '0.35rem 0.7rem',
+                    fontWeight: 700,
+                  }}
+                >
+                  <Sparkles size={15} />
+                  <span style={{ fontSize: '0.8rem' }}>Plantillas</span>
+                  <ChevronDown size={14} />
+                </button>
+
+                {fullTemplateMenuOpen && (
+                  <div
+                    style={{
+                      position: 'absolute',
+                      top: 'calc(100% + 0.45rem)',
+                      left: 0,
+                      width: '560px',
+                      maxWidth: 'calc(100vw - 4rem)',
+                      maxHeight: '440px',
+                      overflowY: 'auto',
+                      background: '#fff7ed',
+                      border: '1px solid #f0dcc8',
+                      borderRadius: '0.85rem',
+                      boxShadow: '0 18px 44px rgba(42, 36, 55, 0.35)',
+                      padding: '0.75rem',
+                      zIndex: 50,
+                    }}
+                  >
+                    <div
+                      style={{
+                        padding: '0.2rem 0.25rem 0.55rem',
+                        fontSize: '0.72rem',
+                        fontWeight: 700,
+                        textTransform: 'uppercase',
+                        letterSpacing: '0.06em',
+                        color: '#8a8296',
+                        borderBottom: '1px solid #f0dcc8',
+                        marginBottom: '0.65rem',
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                      }}
+                    >
+                      <span>Plantillas completas</span>
+                      <span style={{ fontWeight: 500, textTransform: 'none', letterSpacing: 0 }}>
+                        Estructura completa lista para rellenar
+                      </span>
+                    </div>
+
+                    <div
+                      style={{
+                        display: 'grid',
+                        gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))',
+                        gap: '0.65rem',
+                      }}
+                    >
+                      {FULL_TEMPLATES.map((ft) => (
+                        <button
+                          key={ft.id}
+                          type="button"
+                          onClick={() => {
+                            if (
+                              bodyMd.trim() &&
+                              !window.confirm('¿Reemplazar el contenido actual con esta plantilla completa?')
+                            ) {
+                              return;
+                            }
+                            setFullTemplateMenuOpen(false);
+                            setBodyMd(ft.content);
+                          }}
+                          style={{
+                            width: '100%',
+                            textAlign: 'left',
+                            background: '#ffffff',
+                            border: '1px solid #f0dcc8',
+                            borderRadius: '0.75rem',
+                            padding: '0.6rem',
+                            cursor: 'pointer',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            gap: '0.45rem',
+                            transition: 'border-color 0.15s ease, box-shadow 0.15s ease',
+                          }}
+                          onMouseEnter={(e) => {
+                            e.currentTarget.style.borderColor = '#ff7a59';
+                            e.currentTarget.style.boxShadow = '0 6px 16px rgba(255, 122, 89, 0.18)';
+                          }}
+                          onMouseLeave={(e) => {
+                            e.currentTarget.style.borderColor = '#f0dcc8';
+                            e.currentTarget.style.boxShadow = 'none';
+                          }}
+                        >
+                          <div
+                            style={{
+                              width: '100%',
+                              height: '132px',
+                              borderRadius: '0.5rem',
+                              background: '#fff7ed',
+                              border: '1px solid #f0dcc8',
+                              overflow: 'hidden',
+                              position: 'relative',
+                              pointerEvents: 'none',
+                              padding: '0.45rem',
+                            }}
+                          >
+                            <div
+                              className="markdown-preview-body element-mini-preview"
+                              style={{
+                                transform: 'scale(0.3)',
+                                transformOrigin: 'top left',
+                                width: '325%',
+                              }}
+                              dangerouslySetInnerHTML={{ __html: marked.parse(ft.content) as string }}
+                            />
+                          </div>
+
+                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.4rem' }}>
+                            <span style={{ fontSize: '0.84rem', fontWeight: 700, color: '#2a2437' }}>
+                              {ft.name}
+                            </span>
+                            <span
+                              style={{
+                                fontSize: '0.66rem',
+                                fontWeight: 700,
+                                padding: '0.1rem 0.45rem',
+                                borderRadius: '9999px',
+                                background: '#2a2437',
+                                color: '#fff7ed',
+                                flexShrink: 0,
+                              }}
+                            >
+                              {ft.badge}
+                            </span>
+                          </div>
+                          <span style={{ fontSize: '0.73rem', color: '#5e566e', lineHeight: 1.3 }}>
+                            {ft.description}
                           </span>
                         </button>
                       ))}
@@ -1143,6 +1456,8 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
                       className="markdown-preview-body interactive-preview-body"
                       onClick={handlePreviewClick}
                       onInput={syncFromPreview}
+                      onKeyUp={refreshActiveFormats}
+                      onMouseUp={refreshActiveFormats}
                       onBlurCapture={handlePreviewBlur}
                     />
 
@@ -1885,4 +2200,12 @@ const toolBtnStyle: React.CSSProperties = {
   alignItems: 'center',
   justifyContent: 'center',
   gap: '0.3rem',
+};
+
+const activeToolBtnStyle: React.CSSProperties = {
+  ...toolBtnStyle,
+  background: '#ff7a59',
+  color: '#2a2437',
+  fontWeight: 700,
+  boxShadow: '0 2px 6px rgba(255, 122, 89, 0.35)',
 };
