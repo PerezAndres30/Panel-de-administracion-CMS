@@ -767,18 +767,18 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
       {error && (
         <div
           style={{
-            background: '#fdebd8',
-            borderBottom: '1px solid #fed7aa',
-            color: '#b8400f',
-            padding: '0.6rem 1.75rem',
-            fontSize: '0.875rem',
-            fontWeight: 600,
+            background: '#fee2e2',
+            borderBottom: '1px solid #f87171',
+            color: '#991b1b',
+            padding: '0.75rem 1.75rem',
+            fontSize: '0.9rem',
+            fontWeight: 700,
             display: 'flex',
             alignItems: 'center',
             gap: '0.5rem',
           }}
         >
-          <AlertCircle size={16} /> {error}
+          <AlertCircle size={17} /> {error}
         </div>
       )}
 

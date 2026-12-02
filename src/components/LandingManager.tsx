@@ -331,16 +331,16 @@ export const LandingManager: React.FC = () => {
 
       {msg && (
         <div style={{
-          padding: '0.75rem 1rem',
+          padding: '0.85rem 1.15rem',
           borderRadius: '0.75rem',
-          fontSize: '0.9rem',
-          fontWeight: 600,
-          background: msg.type === 'success' ? '#dcf3ee' : '#fdebd8',
-          color: msg.type === 'success' ? '#0f6b60' : '#b8400f',
-          border: `1px solid ${msg.type === 'success' ? '#b7e8de' : '#fed7aa'}`,
-          boxShadow: '0 6px 18px rgba(42, 36, 55, 0.08)',
+          fontSize: '0.92rem',
+          fontWeight: 700,
+          background: msg.type === 'success' ? '#dcf3ee' : '#fee2e2',
+          color: msg.type === 'success' ? '#0f6b60' : '#991b1b',
+          border: `1px solid ${msg.type === 'success' ? '#b7e8de' : '#f87171'}`,
+          boxShadow: '0 6px 18px rgba(42, 36, 55, 0.1)',
         }}>
-          {msg.text}
+          {msg.type === 'error' ? `⚠️ ${msg.text}` : msg.text}
         </div>
       )}
       </div>
