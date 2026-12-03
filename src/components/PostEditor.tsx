@@ -20,7 +20,7 @@ import {
   LayoutTemplate,
   ChevronDown
 } from 'lucide-react';
-import { marked } from 'marked';
+import { renderMarkdown } from '../sanitize';
 import {
   ANY_ELEMENT_SELECTOR,
   BRAND_COLOR_SWATCHES,
@@ -93,6 +93,7 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
   const savedRangeRef = useRef<Range | null>(null);
   const isSyncingFromPreview = useRef(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const createKeyRef = useRef<{ body: string; key: string } | null>(null);
   const inlineFileInputRef = useRef<HTMLInputElement>(null);
   const templateMenuRef = useRef<HTMLDivElement>(null);
   const fullTemplateMenuRef = useRef<HTMLDivElement>(null);
@@ -445,7 +446,12 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
         await api.updatePost(initialPost.id, payload);
         savedPostId = initialPost.id;
       } else {
-        const created = await api.createPost(payload);
+        // Misma clave mientras el contenido no cambie (reintentos seguros); si el usuario edita, se genera otra
+        const body = JSON.stringify(payload);
+        if (!createKeyRef.current || createKeyRef.current.body !== body) {
+          createKeyRef.current = { body, key: crypto.randomUUID() };
+        }
+        const created = await api.createPost(payload, createKeyRef.current.key);
         savedPostId = created.id;
       }
 
@@ -514,7 +520,7 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
     let html = '';
     if (bodyMd.trim()) {
       try {
-        html = marked.parse(bodyMd) as string;
+        html = renderMarkdown(bodyMd);
       } catch {
         html = '<p>Error al renderizar contenido.</p>';
       }
@@ -1238,7 +1244,7 @@ export const PostEditor: React.FC<Props> = ({ initialPost, onClose, onSaveSucces
                                 transformOrigin: 'top left',
                                 width: '325%',
                               }}
-                              dangerouslySetInnerHTML={{ __html: marked.parse(ft.content) as string }}
+                              dangerouslySetInnerHTML={{ __html: renderMarkdown(ft.content) }}
                             />
                           </div>
 

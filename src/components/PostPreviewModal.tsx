@@ -1,6 +1,6 @@
 import React from 'react';
 import { type Post } from '../api';
-import { marked } from 'marked';
+import { renderMarkdown } from '../sanitize';
 import { X, Edit3, Calendar, Tag, ShieldCheck } from 'lucide-react';
 
 interface Props {
@@ -10,7 +10,7 @@ interface Props {
 }
 
 export const PostPreviewModal: React.FC<Props> = ({ post, onClose, onEdit }) => {
-  const renderedHtml = marked.parse(post.body_md || '') as string;
+  const renderedHtml = renderMarkdown(post.body_md || '');
   const dateFormatted = post.published_at
     ? new Date(post.published_at).toLocaleDateString('es-MX', { year: 'numeric', month: 'long', day: 'numeric' })
     : new Date(post.created_at).toLocaleDateString('es-MX', { year: 'numeric', month: 'long', day: 'numeric' });

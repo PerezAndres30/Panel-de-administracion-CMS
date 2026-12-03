@@ -174,7 +174,7 @@ export function App() {
               Andrés Pérez
             </div>
             <div style={{ fontSize: '0.72rem', color: '#ff7a59', fontWeight: 600 }}>
-              Administrador
+              {api.getRole() === 'editor' ? 'Editor' : 'Administrador'}
             </div>
           </div>
         </div>

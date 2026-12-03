@@ -89,8 +89,9 @@ export const LandingManager: React.FC = () => {
   const handlePublish = async () => {
     setPublishing(true);
     try {
-      const res = await api.publishLanding();
-      setMsg({ type: 'success', text: res.message || 'Landing publicada con éxito a GitHub Pages.' });
+      await api.publishLanding();
+      // 202: el CMS solo avisó al Builder; compilar y subir a GitHub Pages tarda unos minutos
+      setMsg({ type: 'success', text: 'Publicación solicitada. La landing se actualizará en GitHub Pages en unos minutos.' });
       loadData();
     } catch (err: any) {
       setMsg({ type: 'error', text: 'Error al publicar: ' + err.message });
