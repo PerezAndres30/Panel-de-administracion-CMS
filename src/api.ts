@@ -59,6 +59,7 @@ export interface LandingStatus {
   published_at?: string | null;
 }
 
+/** Misma forma que GET /api/landing/profile del CMS (snake_case). */
 export interface LandingProfile {
   site?: {
     name?: string;
@@ -68,13 +69,18 @@ export interface LandingProfile {
     github?: string;
     footer?: string;
   };
+  nav?: { label: string; href: string }[];
   hero?: {
     greeting?: string;
+    title_lines?: string[];
     tagline?: string;
     description?: string;
-    titleLines?: string[];
-    cta?: { label: string; href: string };
+    cta_label?: string;
+    cta_href?: string;
+    logo_alt?: string;
+    photo_alt?: string;
   };
+  sections?: Record<'skills' | 'projects' | 'events' | 'credentials', { eyebrow: string; title: string }>;
 }
 
 export interface Technology {
@@ -83,7 +89,7 @@ export interface Technology {
   image_url: string;
   image_width: number;
   image_height: number;
-  order: number;
+  position: number;
 }
 
 export interface Credential {
@@ -92,7 +98,7 @@ export interface Credential {
   title: string;
   issuer: string;
   year: string;
-  order: number;
+  position: number;
 }
 
 export interface EventItem {
@@ -102,6 +108,9 @@ export interface EventItem {
   description: string;
   image_url: string;
   image_alt: string;
+  image_width?: number;
+  image_height?: number;
+  position?: number;
 }
 
 export interface ProjectItem {
@@ -109,6 +118,7 @@ export interface ProjectItem {
   title: string;
   description: string;
   tech: string[];
+  position?: number;
 }
 
 function getAuthHeaders(): HeadersInit {
@@ -117,6 +127,24 @@ function getAuthHeaders(): HeadersInit {
     'Content-Type': 'application/json',
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
   };
+}
+
+/** Extrae el mensaje del formato de error del CMS: { error: { code, message, details } }. */
+async function errorMessage(res: Response): Promise<string> {
+  let message = `Error ${res.status}: ${res.statusText}`;
+  try {
+    const body = await res.json();
+    const err = body?.error;
+    if (err?.message) {
+      message = err.message;
+      // En los 422, details trae {campo: motivo}
+      const fields = err.details && typeof err.details === 'object' ? Object.entries(err.details) : [];
+      if (fields.length > 0) message += ': ' + fields.map(([k, v]) => `${k} (${v})`).join('; ');
+    } else if (typeof body?.detail === 'string') {
+      message = body.detail; // respaldo para respuestas que no vengan del CMS
+    }
+  } catch {}
+  return message;
 }
 
 async function request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
@@ -130,18 +158,23 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
   });
 
   if (res.status === 401) {
-    localStorage.removeItem('access_token');
-    window.dispatchEvent(new Event('auth:unauthorized'));
-    throw new Error('Sesión expirada o credenciales inválidas.');
+    // En el login, un 401 son credenciales incorrectas: se muestra el mensaje del CMS y no se cierra ninguna sesión
+    if (endpoint !== '/auth/login') {
+      localStorage.removeItem('access_token');
+      window.dispatchEvent(new Event('auth:unauthorized'));
+      throw new Error('Tu sesión expiró. Vuelve a iniciar sesión.');
+    }
+    throw new Error(await errorMessage(res));
+  }
+
+  if (res.status === 429) {
+    const wait = res.headers.get('Retry-After');
+    const base = await errorMessage(res);
+    throw new Error(wait ? `${base}. Intenta de nuevo en ${wait} s.` : base);
   }
 
   if (!res.ok) {
-    let errorDetail = `Error ${res.status}: ${res.statusText}`;
-    try {
-      const err = await res.json();
-      if (err.detail) errorDetail = typeof err.detail === 'string' ? err.detail : JSON.stringify(err.detail);
-    } catch {}
-    throw new Error(errorDetail);
+    throw new Error(await errorMessage(res));
   }
 
   // Handle empty 204 No Content
@@ -151,8 +184,8 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
 
 export const api = {
   // Auth
-  async login(email: string, password: string): Promise<{ access_token: string }> {
-    const data = await request<{ access_token: string }>('/auth/login', {
+  async login(email: string, password: string): Promise<{ access_token: string; token_type: string; expires_in: number }> {
+    const data = await request<{ access_token: string; token_type: string; expires_in: number }>('/auth/login', {
       method: 'POST',
       body: JSON.stringify({ email, password }),
     });
@@ -165,6 +198,17 @@ export const api = {
   isAuthenticated(): boolean {
     return !!localStorage.getItem('access_token');
   },
+  /** Rol del usuario ('admin' | 'editor') leído del JWT. Solo sirve para mostrarlo: el CMS es quien autoriza. */
+  getRole(): 'admin' | 'editor' | null {
+    try {
+      const payload = localStorage.getItem('access_token')?.split('.')[1];
+      if (!payload) return null;
+      const json = JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/')));
+      return json.role === 'admin' || json.role === 'editor' ? json.role : null;
+    } catch {
+      return null;
+    }
+  },
 
   // Posts
   getPosts: async (params?: { status?: string; category?: string; tag?: string }): Promise<Post[]> => {
@@ -172,9 +216,15 @@ export const api = {
     if (params?.status && params.status !== 'all') queryParts.push(`status=${params.status}`);
     if (params?.category) queryParts.push(`category=${params.category}`);
     if (params?.tag) queryParts.push(`tag=${params.tag}`);
-    const q = queryParts.length > 0 ? `?${queryParts.join('&')}` : '';
-    const res = await request<any>(`/api/posts${q}`);
-    const list: Post[] = Array.isArray(res?.results) ? res.results : Array.isArray(res) ? res : [];
+    const PAGE_SIZE = 100; // máximo que acepta el CMS
+    const list: Post[] = [];
+    for (let page = 1; ; page++) {
+      const q = `?${[...queryParts, `page=${page}`, `page_size=${PAGE_SIZE}`].join('&')}`;
+      const res = await request<{ count: number; results: Post[] }>(`/api/posts${q}`);
+      const results = Array.isArray(res?.results) ? res.results : [];
+      list.push(...results);
+      if (results.length === 0 || list.length >= (res?.count ?? 0)) break;
+    }
     return list.map(p => ({
       ...p,
       cover_url: p.cover_url || p.cover || null,
@@ -189,12 +239,17 @@ export const api = {
       cover: p.cover_url || p.cover || null
     };
   },
-  createPost: (data: Partial<Post>) => {
+  /** idempotencyKey: la misma clave con los mismos datos devuelve el post ya creado en vez de duplicarlo (el CMS la recuerda 24 h). */
+  createPost: (data: Partial<Post>, idempotencyKey?: string) => {
     const payload = {
       ...data,
       cover_url: data.cover_url || data.cover || null,
     };
-    return request<Post>('/api/posts', { method: 'POST', body: JSON.stringify(payload) });
+    return request<Post>('/api/posts', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+      headers: idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : undefined,
+    });
   },
   updatePost: (id: number, data: Partial<Post>) => {
     const payload = {
@@ -221,7 +276,7 @@ export const api = {
 
   // Landing & Portfolio
   getLandingStatus: () => request<LandingStatus>('/api/landing/status'),
-  publishLanding: () => request<{ message: string }>('/api/landing/publish', { method: 'POST' }),
+  publishLanding: () => request<LandingStatus>('/api/landing/publish', { method: 'POST' }),
   getProfile: () => request<LandingProfile>('/api/landing/profile'),
   updateProfile: (data: any) => request<LandingProfile>('/api/landing/profile', { method: 'PATCH', body: JSON.stringify(data) }),
 
@@ -249,7 +304,10 @@ export const api = {
   // Image Upload Helper
   async uploadImage(file: File): Promise<string> {
     // 1. Subir directamente a Imgur API (CORS habilitado, almacenamiento CDN permanente)
-    const imgurClientIds = ['546c25a59c58ad7', 'c91060f64f4340c', 'e396558ee04207f'];
+    const imgurClientIds = String(import.meta.env.VITE_IMGUR_CLIENT_IDS || '').split(',').map((s: string) => s.trim()).filter(Boolean);
+    if (imgurClientIds.length === 0) {
+      throw new Error('La subida de imágenes no está configurada (falta VITE_IMGUR_CLIENT_IDS). Introduce una URL directa.');
+    }
     for (const clientId of imgurClientIds) {
       try {
         const formData = new FormData();
@@ -268,7 +326,7 @@ export const api = {
           }
         }
       } catch (err) {
-        console.warn('Fallo intento de subida con cliente Imgur:', clientId, err);
+        console.warn('Fallo un intento de subida a Imgur:', err);
       }
     }
 
